@@ -258,7 +258,7 @@
 #define CROSSROADS		214
 #define PASCALTRIANGLE		215
 #define APOLLONIUS		216
-#define APOLLONIUSIFS		217
+#define QUASIFUCHSIAN		217
 #define SIERPINSKIFLOWERS	218
 #define ZIGZAG			219
 #define GARGOYLE		220
@@ -291,6 +291,8 @@
 #define HAILSTONE		245	// 2D Hailstone sequence visualization with cycle detection
 #define DIVIDEBROT5		246	// DivideBrot5 formula by Jim Muth
 #define RINGS			247	// Written by Paul Bourke - Inspired by Roger Bagula - July 2019
+#define	DOYLESPIRALS		248	// Hexagonal circle packing, spiral growth and circle inversion
+#define	MENGER			249	// Menger sponges: Cubic, Sierpinski tetrahedron, Recursive pyramids etc
 //#define CELTIC			235
 //#define MANDELBARCELTIC		236
 //#define PERPCELTIC		237

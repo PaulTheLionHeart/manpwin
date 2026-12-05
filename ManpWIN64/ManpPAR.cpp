@@ -344,6 +344,7 @@ int	analyse_fractal(HWND hwnd, char *str, char *SaveString, char *PastQuote)
 	case FPPOPCORNJUL:
 	case LPOPCORNJUL:
 	case BUDDHABROT:
+	case DOYLESPIRALS:
 	    break;
 	case NEWTON:					// Newton Fractal
 	case NEWTBASIN:					// Newton Fractal (basin or stripe)
@@ -391,6 +392,8 @@ int	analyse_fractal(HWND hwnd, char *str, char *SaveString, char *PastQuote)
 	case SLOPEFORWARDDIFF:
 	case MANDELDERIVATIVES:
 	case RINGS:
+	case QUASIFUCHSIAN:
+	case MENGER:
 	    if (*(str + 3) != '\0')
 		gManp->subtype = atoi(str + 3);
 	    break;
@@ -505,7 +508,6 @@ int	analyse_fractal(HWND hwnd, char *str, char *SaveString, char *PastQuote)
 	case CIRCLES:					// Geometric shapes fractal
 	case PASCALTRIANGLE:
 	case APOLLONIUS:
-	case APOLLONIUSIFS:
 	case SIERPINSKIFLOWERS:
 	    if (*(str + 3) != '\0')
 		gManp->subtype = atoi(str + 3);
@@ -649,6 +651,57 @@ void	GetFunctions(char *s)
 	    numfn = 0;					// handle -nan()
     if (numfn == 1 || numfn == 2)
 	gManp->Fractal.NumFunct = numfn;
+    }
+
+/**************************************************************************
+    Analyse3DandLighting()
+
+    Read rotation, lighting and perspective from the -4 PAR tag.
+
+    Validate all ten values before committing the viewing configuration.
+**************************************************************************/
+
+void CManp::Analyse3DandLighting(const char *s)
+    {
+    Transformation3D Values;
+    char Trailing;
+
+    const int count = sscanf_s(s, "%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf%c",
+	&Values.Rotation[0], &Values.Rotation[1], &Values.Rotation[2],
+	&Values.Lighting[0], &Values.Lighting[1], &Values.Lighting[2],
+	&Values.Lighting[3], &Values.Lighting[4], &Values.Lighting[5],
+	&Values.Perspective, &Trailing, (unsigned)sizeof(Trailing));
+
+    if (count != 10)
+	{
+	OutputDebugStringA("Invalid -4 parameter data\n");
+	return;
+	}
+
+    for (int i = 0; i < 3; i++)
+	{
+	if (!_finite(Values.Rotation[i]))
+	    return;
+	}
+
+    const double Minimum[6] = { 0.0, -90.0, 0.0, 0.0, 0.0, 0.0 };
+    const double Maximum[6] = { 360.0, 90.0, 100.0, 100.0, 360.0, 100.0 };
+
+    for (int i = 0; i < 6; i++)
+	{
+	if (!_finite(Values.Lighting[i]) ||
+	    Values.Lighting[i] < Minimum[i] ||
+	    Values.Lighting[i] > Maximum[i])
+	    return;
+	}
+
+    if (!_finite(Values.Perspective) ||
+	Values.Perspective < 0.0 ||
+	Values.Perspective > 100.0)
+	return;
+
+    View3D = Values;
+    Using3DandLighting = true;
     }
 
 /**************************************************************************
@@ -896,6 +949,9 @@ int	GetParamData(HWND hwnd, LPSTR filename, LPSTR string, LPSTR szSaveFileName, 
 							// SIZEOF_BF_VARS times 3 because of x, y, width
     char	*TrailingArgs = NULL;
 
+    gManp->View3D = Transformation3D();
+    gManp->Using3DandLighting = false;
+
     strcpy_s(TempBuffer.data(), TempBuffer.size(), string);	// get a copy in case of corruption by strtok()
     ProtectQuotedText(TempBuffer.data());			// Protect quoted text from the parser
     token = strtok(TempBuffer.data(), seps);
@@ -957,6 +1013,10 @@ int	GetParamData(HWND hwnd, LPSTR filename, LPSTR string, LPSTR szSaveFileName, 
 		    if (*(token + 2))			// modify 3d parameters?
 			gManp->analyse_3d(token + 2);
 		    gManp->_3dflag = TRUE;
+		    break;
+		case '4':				// Common 3D rotation, lighting and perspective
+		    if (*(token + 2))
+			gManp->Analyse3DandLighting(token + 2);
 		    break;
 		case 'A':				// replace palette map
 		    strcpy(MAPFile, SaveString);
@@ -1227,6 +1287,13 @@ gManp->AnalysePalette(token + 2);
 	token = strtok(NULL, seps);
 	}
 
+    /**********************************************************************
+        Restore subtype-specific 3D defaults if no -4 tag was supplied.
+    **********************************************************************/
+
+    if (!gManp->Using3DandLighting)
+        gManp->View3D = gManp->GetDefault3DSettings();
+
     gManp->RotationAngle = gManp->RotationAngle % 360;
     if (gManp->RotationAngle == 0)
 	gManp->RotationCentre = 0.0;
@@ -1237,6 +1304,23 @@ gManp->AnalysePalette(token + 2);
 	if (gManp->threshold >= MAXTHRESHOLD)
 	    gManp->threshold = MAXTHRESHOLD;
     return 0;
+    }
+
+/**************************************************************************
+    Return the default 3D rotation, lighting and perspective settings
+    for the current fractal type and subtype.
+**************************************************************************/
+
+Transformation3D CManp::GetDefault3DSettings(void)
+    {
+    switch (type)
+        {
+        case MENGER:
+            return MengerSpecific[subtype].View3D;
+
+        default:
+            return Transformation3D();
+        }
     }
 
 /**************************************************************************
@@ -1409,6 +1493,7 @@ void	BasicFractData(StringBuilder& sb, BOOL CreateAnim)
 	case GARGOYLE:
 	case CURLICUES:
 	case CHUA:
+	case DOYLESPIRALS:
 	case BURNINGSHIP:
 	    //	case BUFFALO:
 	    //	case PERPBUFFALO:
@@ -1441,7 +1526,8 @@ void	BasicFractData(StringBuilder& sb, BOOL CreateAnim)
 	case CROSSROADS:
 	case PASCALTRIANGLE:
 	case APOLLONIUS:
-	case APOLLONIUSIFS:
+	case QUASIFUCHSIAN:
+	case MENGER:
 	case SIERPINSKIFLOWERS:
 	case MANDELDERIVATIVES:
 	    sb.append(" -f%03d%d", gManp->type, gManp->subtype);
@@ -1500,9 +1586,19 @@ void	BasicFractData(StringBuilder& sb, BOOL CreateAnim)
 	case LYAPUNOV:					// Lyapunov fractals
 	    sb.append(" -f%03d -#%s", gManp->type, gManp->LyapSequence);
 	    break;
+
 	default:
 	    sb.append(" -f%03d%d", gManp->type, gManp->subtype);
 	}
+
+    if (gManp->Using3DandLighting)		//     Save the complete 3D viewing configuration using the -4 PAR tag.
+        {
+        sb.append(" -4%g,%g,%g,%g,%g,%g,%g,%g,%g,%g",
+            gManp->View3D.Rotation[0], gManp->View3D.Rotation[1], gManp->View3D.Rotation[2],
+            gManp->View3D.Lighting[0], gManp->View3D.Lighting[1], gManp->View3D.Lighting[2],
+            gManp->View3D.Lighting[3], gManp->View3D.Lighting[4], gManp->View3D.Lighting[5],
+            gManp->View3D.Perspective);
+        }
     if (gManp->logval)
 	{
 	sb.append(" -l%d", gManp->logval);
@@ -1608,7 +1704,7 @@ void	BasicFractData(StringBuilder& sb, BOOL CreateAnim)
 	    }
 	sb.append("%g", gManp->param[i]);					// last one without the ','
 	}
-    else 
+    else
 	{
 	if (gManp->Fractal.NumParam > 0)
 	    {
@@ -1718,6 +1814,9 @@ void	CManp::setup_defaults(void)
 
     PrePaletteColour = 0x00FFFFFF;	// colour used for iterations below PaletteStart
     CloudsActive = false;
+
+    View3D = Transformation3D();
+    Using3DandLighting = false;
 
     if (logval)
 	if (threshold >= MAXTHRESHOLD)

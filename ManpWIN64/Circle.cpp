@@ -30,9 +30,13 @@ void	COtherFunctions::ScaledCircle(double x, double y, double radius, DWORD colo
 	case 2: 
 	    Plot.DisplayCircle(j, k, rad, colour);
 	    break;
-	case 3: 
+	case 3:
 	    Plot.GetRGB(colour%gManp->threshold, rgb);
 	    Plot.Display3DCircle(Dib, j, k, rad, rgb);
+	    break;
+	case 4:
+	    Plot.GetRGB(colour%gManp->threshold, rgb);
+	    Plot.DisplayGlossy3DCircle(Dib, j, k, rad, rgb);
 	    break;
 	}
 //    if (FillCircle)

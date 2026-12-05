@@ -152,6 +152,12 @@ char	*CManp::GetFractalName(void)
 	return (SlopeDerivSpecific[subtype].name);
     else if (type == SLOPEFORWARDDIFF)
 	return (SlopeFwdDiffSpecific[subtype].name);
+    else if (type == RINGS)
+	return (RingSpecific[subtype].name);
+    else if (type == QUASIFUCHSIAN)
+	return (FuchsianSpecific[subtype].name);
+    else if (type == MENGER)
+	return (MengerSpecific[subtype].name);
     else
 	return ((*fractalspecific[type].name == '*') ? fractalspecific[type].name + 1 : fractalspecific[type].name);
     }
@@ -247,7 +253,7 @@ int	CManp::SpecialFractals(HWND hwnd/*, CPixel *Pix*/)
 	case CROSSROADS:
 	case PASCALTRIANGLE:
 	case APOLLONIUS:
-	case APOLLONIUSIFS:
+	case QUASIFUCHSIAN:
 	case SIERPINSKIFLOWERS:
 	case ZIGZAG:
 	case GARGOYLE:
@@ -288,10 +294,13 @@ int	CManp::SpecialFractals(HWND hwnd/*, CPixel *Pix*/)
 	case QUADRUPTWO:
 	case THREEPLY:
 	case HAILSTONE:
+	case DOYLESPIRALS:
+	case MENGER:
+
 	    if (fractalspecific[type].flags & OTHERFNINPIXEL)
 		{
-		OthFn.InitOtherFunctions(type, subtype, hwnd, &TrueCol, &Dib, FractalStatus, FrameEnd, FrameStart, mandel_width, hor, vert, AspectRatio, &curpass, 
-				&totpasses, user_data, CoordSystem, xAxis, yAxis, zAxis, param);
+		OthFn.InitOtherFunctions(type, subtype, hwnd, &TrueCol, &Dib, FractalStatus, FrameEnd, FrameStart, mandel_width, hor, vert, AspectRatio, &totpasses, &curpass,
+				user_data, CoordSystem, xAxis, yAxis, zAxis, param);
 		OthFn.RunOtherFunctions(type, &SpecialFlag, &iteration, xdots, ydots, param, threshold, rotate);
 		}
 	    else
@@ -439,6 +448,10 @@ void	CManp::DisplayStatusBarInfo (int complete, char *text)
 		_snprintf_s(szStatus, STATUSSIZE, _TRUNCATE, "%s%s, Arith=%s, %s", PertStatus, FinishedStr, ((BigNumFlag) ? PrecisionStr : "Float"), PositionStr);
 	    else if (type == SLOPEDERIVATIVE || type == SLOPEFORWARDDIFF)
 		_snprintf_s(szStatus, STATUSSIZE, _TRUNCATE, "%s%s, Arith=%s, %s", SlopeStatus, FinishedStr, ((BigNumFlag) ? PrecisionStr : "Float"), PositionStr);
+	    else if (type == QUASIFUCHSIAN)
+		_snprintf_s(szStatus, STATUSSIZE, _TRUNCATE, "%s%s, %s", QuasiFuchsianStatus, FinishedStr, PositionStr);
+	    else if (type == MENGER)
+		_snprintf_s(szStatus, STATUSSIZE, _TRUNCATE, "%s%s, %s", MengerStatus, FinishedStr, PositionStr);
 	    else if (type == ANT || type == TOWER)
 		_snprintf_s(szStatus, STATUSSIZE, _TRUNCATE, "Progress = %s", FractalStatus);
 	    else if (type == JULIBROT)
@@ -1223,6 +1236,20 @@ void CManp::RebuildFractalMetadata(WORD type, int subtype)
 	    Fractal.NumParam = RingSpecific[subtype].numparams;
 	    for (int i = 0; i < NUMPARAM; i++)
 		Fractal.ParamName[i] = RingSpecific[subtype].paramname[i];
+	    break;
+	    }
+	case QUASIFUCHSIAN:
+	    {
+	    Fractal.NumParam = FuchsianSpecific[subtype].numparams;
+	    for (int i = 0; i < NUMPARAM; i++)
+		Fractal.ParamName[i] = FuchsianSpecific[subtype].paramname[i];
+	    break;
+	    }
+	case MENGER:
+	    {
+	    Fractal.NumParam = MengerSpecific[subtype].numparams;
+	    for (int i = 0; i < NUMPARAM; i++)
+		Fractal.ParamName[i] = MengerSpecific[subtype].paramname[i];
 	    break;
 	    }
 	case MANDELDERIVATIVES:

@@ -690,6 +690,16 @@ void CManp::InitAnimParamValues(void)
 
     divisor = (EndRate - StartRate) / frames;
 
+    // Initialise a 3D animation parameter.
+    double *Param3D = Get3DAnimParam(ParamNumber);
+
+    if (Param3D)
+	{
+	*Param3D = StartRate;
+	Using3DandLighting = true;
+	return;
+	}
+
     // Bailout is a pseudo-parameter used only by parameter animation.
    //
    // Ordinary Pixel fractals use ParamNumber 10 for bailout.
@@ -741,6 +751,32 @@ void CManp::InitAnimParamValues(void)
     }
 
 /**************************************************************************
+    Get3DAnimParam()
+
+    Map logical animation parameters 20..30 into the 3D viewing
+    structure and the recursion depth parameter.
+
+    Return nullptr for ordinary animation parameters.
+**************************************************************************/
+
+double *CManp::Get3DAnimParam(int ParamNumber)
+    {
+    if (ParamNumber >= 20 && ParamNumber <= 22)
+	return &View3D.Rotation[ParamNumber - 20];
+
+    if (ParamNumber >= 23 && ParamNumber <= 28)
+	return &View3D.Lighting[ParamNumber - 23];
+
+    if (ParamNumber == 29)
+	return &View3D.Perspective;
+
+    if (ParamNumber == 30)
+	return &param[0];
+
+    return nullptr;
+    }
+
+/**************************************************************************
     Update the parameter being animated for the next frame.
 
     Most animation parameters are genuine entries in param[].
@@ -760,6 +796,16 @@ void CManp::UpdateAnimParamValues(void)
     {
     if (!ParamAnimation)
 	return;
+
+    // Advance a 3D animation parameter.
+    double *Param3D = Get3DAnimParam(ParamNumber);
+
+    if (Param3D)
+	{
+	*Param3D += divisor;
+	Using3DandLighting = true;
+	return;
+	}
 
     // Bailout is not a genuine param[] entry, so update rqlim directly.
     if (IsBailoutAnimParam())
@@ -896,12 +942,16 @@ int	CManp::RunScript(HWND hwnd, char *FileName)
 	    UpdateAnimParamValues();
 	if (CurrentFrame < StartFrame/* && !StartImmediately*/)
 	    {
-	    if (fgets(buf, MAXDATALINE, fp) == NULL)
+	    // Only zoom animations require frame data from the script.
+	    if (!ParamAnimation)
 		{
-		_snprintf_s(s, MAXLINE, _TRUNCATE, "Error in getting data for frame: %d", CurrentFrame);
-		MessageBox(hwnd, s, "ManpWIN", MB_ICONEXCLAMATION | MB_OK);
-		fclose(fp);
-		return -1;
+		if (fgets(buf, MAXDATALINE, fp) == NULL)
+		    {
+		    _snprintf_s(s, MAXLINE, _TRUNCATE, "Error in getting data for frame: %d", CurrentFrame);
+		    MessageBox(hwnd, s, "ManpWIN", MB_ICONEXCLAMATION | MB_OK);
+		    fclose(fp);
+		    return -1;
+		    }
 		}
 	    CurrentFrame++;
 	    continue;					// skip until we catch up
@@ -983,9 +1033,13 @@ int	CManp::RunScript(HWND hwnd, char *FileName)
 		return -1;
 		}
 	    }
-	if (WriteMemFrames)				// write frame to memory
+	if (WriteMemFrames)                  // write frame to memory
 	    {
-	    if (IsBailoutAnimParam())
+	    double *Param3D = ParamAnimation ? Get3DAnimParam(ParamNumber) : nullptr;
+
+	    if (Param3D)
+		LoadAnimationFrame(buf, MoreInfo, CurrentFrame, *Param3D, ParamAnimation, (OscAnimProc == MORPHING), delay);
+	    else if (IsBailoutAnimParam())
 		LoadAnimationFrame(buf, MoreInfo, CurrentFrame, rqlim, ParamAnimation, (OscAnimProc == MORPHING), delay);
 	    else
 		LoadAnimationFrame(buf, MoreInfo, CurrentFrame, param[ParamNumber], ParamAnimation, (OscAnimProc == MORPHING), delay);

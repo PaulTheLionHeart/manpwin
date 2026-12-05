@@ -1767,8 +1767,8 @@ INT_PTR CALLBACK FractTypeDlg (HWND hDlg, UINT message, WPARAM wParam, LPARAM lP
 		    case APOLLONIUS:
 			tempParam = IDC_APOLLONIUS;
 			break;
-		    case APOLLONIUSIFS:
-			tempParam = IDC_APOLLONIUSIFS;
+		    case QUASIFUCHSIAN:
+			tempParam = IDC_QUASIFUCHSIAN;
 			break;
 		    case SIERPINSKIFLOWERS:
 			tempParam = IDC_SIERPINSKIFLOWERS;
@@ -1910,10 +1910,19 @@ INT_PTR CALLBACK FractTypeDlg (HWND hDlg, UINT message, WPARAM wParam, LPARAM lP
 			break;
 		    case TIMSERROR:
 			tempParam = IDC_TIMSERROR;
+			break;
 		    case DIVIDEBROT5:
 			tempParam = IDC_DIVIDEBROT5;
+			break;
 		    case RINGS:
 			tempParam = IDC_RINGS;
+			break;
+		    case DOYLESPIRALS:
+			tempParam = IDC_DOYLESPIRALS;
+			break;
+		    case MENGER:
+			tempParam = IDC_MENGER;
+			break;
 
 		    }
 		CheckRadioButton(hDlg, IDC_MANDEL, IDC_TEST, tempParam);
@@ -2260,8 +2269,8 @@ INT_PTR CALLBACK FractTypeDlg (HWND hDlg, UINT message, WPARAM wParam, LPARAM lP
 		    case IDC_APOLLONIUS:
 			temp = APOLLONIUS;
 			break;
-		    case IDC_APOLLONIUSIFS:
-			temp = APOLLONIUSIFS;
+		    case IDC_QUASIFUCHSIAN:
+			temp = QUASIFUCHSIAN;
 			break;
 		    case IDC_SIERPINSKIFLOWERS:
 			temp = SIERPINSKIFLOWERS;
@@ -2409,6 +2418,12 @@ INT_PTR CALLBACK FractTypeDlg (HWND hDlg, UINT message, WPARAM wParam, LPARAM lP
 			break;
 		    case IDC_RINGS:
 			temp = RINGS;
+			break;
+		    case IDC_DOYLESPIRALS:
+			temp = DOYLESPIRALS;
+			break;
+		    case IDC_MENGER:
+			temp = MENGER;
 			break;
 
 		    CheckRadioButton(hDlg, IDC_MANDEL, IDC_TEST, (int)LOWORD(wParam));

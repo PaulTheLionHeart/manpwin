@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Quasi-Fuchsian and Kleinian Fractals</title>
+<style>
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background-color: #000;
+    color: #ddd;
+    margin: 20px;
+    max-width: 1000px;
+    line-height: 1.6;
+}
+h1 { color: #ffd700; margin-bottom: 10px; font-size: 32px; }
+h2 { color: #4fd1ff; margin-top: 25px; }
+h3 { color: #88ff66; }
+h4 { color: #99ddff; font-weight: normal; }
+a { color: #66ccff; text-decoration: underline; }
+a:hover { color: #00ffff; }
+ul, ol { margin-left: 40px; }
+code { color: #f0d996; }
+table { border-collapse: collapse; width: 100%; margin: 12px 0 20px; }
+th, td { border: 1px solid #444; padding: 8px 12px; text-align: left; vertical-align: top; }
+th { color: #ffd700; background: #181818; }
+hr { border: none; border-top: 1px solid #444; margin-top: 30px; margin-bottom: 10px; width: 100%; }
+footer { text-align: center; font-size: 8pt; color: #666; }
+</style>
+</head>
+<body>
+<h1>Quasi-Fuchsian and Kleinian Fractals</h1>
+<p><i>Exploring circle packings and the intricate limit sets of Möbius transformation groups in ManpWIN.</i></p>
+
+<h2>Overview</h2>
+<p>
+This family includes Apollonian fractals and trace-based Kleinian limit sets.
+The latter are formed from repeated combinations of Möbius transformations
+and can create spirals, circular chains, rings and highly intricate boundaries.
+Different trace parameters and viewing windows can produce dramatically different images.
+</p>
+<p>
+For the trace-based Kleinian types, ManpWIN uses a construction commonly known as
+<b>Grandma's Recipe</b> to form a pair of generators and their inverses.
+A depth-first traversal then explores words made from those four generators.
+</p>
+<p>
+Special thanks to Chris King and Paul Bourke, whose pioneering work and mathematical explorations helped bring these remarkable fractals to ManpWIN.
+</p>
+
+
+<h2>Types in this Family</h2>
+<h3>Apollonian IFS (Subtype 0)</h3>
+<p>
+An iterated function system generates points by repeatedly selecting one of three
+transformations. Its parameters control the point count and colouring. This is a
+point-sampling renderer, rather than the trace-based Kleinian DFS described below.
+</p>
+<h3>Apollonian Circle Packing (Subtype 1)</h3>
+<p>
+A depth-first Descartes-circle construction fills the gaps between mutually tangent
+circles with progressively smaller circles. Parameters include the minimum circle
+radius, maximum number of circles, colour and starting configuration.
+Threshold controls the circle-generation depth.
+</p>
+<h3>Kleinian and Quasi-Fuchsian Limit Sets (Subtypes 2 onwards)</h3>
+<p>
+These types use complex traces and Möbius depth-first traversal. Each of the four
+initial generators is explored in turn. Unlike the Apollonian renderers, the
+Kleinian DFS has no fixed maximum-node budget.
+</p>
+
+<h2>Kleinian Parameters</h2>
+<table>
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td>Ta Real and Ta Imag</td><td>Real and imaginary components of the first generator trace.</td></tr>
+<tr><td>Tb Real and Tb Imag</td><td>Real and imaginary components of the second generator trace.</td></tr>
+<tr><td>Epsilon</td><td>Complex-plane tolerance used to decide when a branch is small enough to draw and stop exploring.</td></tr>
+<tr><td>Colour (0=Split)</td><td>Zero selects colours associated with the four generator roots; a nonzero value selects a palette colour when Colour Mode is 0.</td></tr>
+<tr><td>Colour Mode (0-3)</td><td>0 = normal Colour behaviour; 1 = second generator; 2 = third generator; 3 = final generator. Modes 1-3 override Colour.</td></tr>
+<tr><td>Detail (0=Standard, 1=Special)</td><td>Selects the fixed-point sampling method for branch termination and drawing.</td></tr>
+<tr><td>Threshold (X key)</td><td>Maximum allowed DFS depth. This is not a node-count limit.</td></tr>
+</table>
+
+<h2>Standard and Special Words Rendering</h2>
+<h3>Standard (Detail = 0)</h3>
+<p>
+Uses three transformed fixed points, including an intermediate point.
+Both adjacent distances must be sufficiently small before a branch terminates,
+helping preserve the structure around narrow whorl necks.
+</p>
+<h3>Special Words (Detail = 1)</h3>
+<p>
+Uses attracting fixed points of selected words in the generators, following
+Chris King's special-word approach. Three or four sample points are used,
+depending on the final generator.
+</p>
+<p>
+The methods can produce different shapes, details and rendering times.
+Neither is best for every parameter set, so try both when exploring a new image.
+</p>
+
+<h2>Controlling Speed, Detail and Coverage</h2>
+<h3>Epsilon</h3>
+<ul>
+<li><b>Higher Epsilon:</b> branches usually terminate earlier, giving faster, coarser results.</li>
+<li><b>Lower Epsilon:</b> the traversal continues into finer structures, especially useful after zooming, but may take substantially longer.</li>
+</ul>
+<p>
+Epsilon is expressed in complex-plane units, not pixels. A value appropriate for one
+fractal or viewing window may be unsuitable for another. If Epsilon is too large,
+only broad angular outlines may be drawn or the visible image may appear empty.
+ManpWIN deliberately leaves Epsilon under manual control so that its effect can be explored.
+</p>
+<h3>Threshold (X key)</h3>
+<ul>
+<li><b>Lower Threshold:</b> stops traversal at a shallower depth, which can leave portions of the fractal unresolved.</li>
+<li><b>Higher Threshold:</b> allows a deeper traversal and can reveal more structure, but may increase processing time.</li>
+</ul>
+<p>
+Threshold and Epsilon work together. A higher Threshold will have little effect
+when Epsilon has already caused branches to terminate. Reaching maximum depth
+also stops a branch, even if its sampled points are not yet close together.
+</p>
+<h3>A Practical Exploration Method</h3>
+<ol>
+<li>Begin with a default view that renders reasonably quickly.</li>
+<li>Try both Standard and Special Words when comparing structures.</li>
+<li>Zoom into an interesting spiral, ring or boundary.</li>
+<li>Reduce Epsilon to reveal finer detail; increase Threshold if the depth limit is preventing further exploration.</li>
+<li>Save particularly interesting views and settings in a parameter file for later use.</li>
+</ol>
+<p>
+The most useful default view is not necessarily the entire mathematical limit set.
+Some full structures are extremely large or take several minutes to render,
+so defaults generally emphasise an attractive area with a practical rendering time.
+</p>
+
+<h2>Unlimited DFS Nodes and Memory</h2>
+<p>
+The Kleinian renderer processes the four generator roots sequentially, using a
+single reusable depth-first stack. It no longer stops after an arbitrary number
+of visited nodes. Each branch instead ends according to Epsilon or maximum depth,
+and a root completes when its stack is empty.
+</p>
+<p>
+The stack grows automatically as required and its allocated storage is released
+when rendering finishes. This does not imply unlimited computation: an unusually
+demanding fractal may still take a very long time even when the stack uses little
+memory. The normal ManpWIN user-interruption mechanism remains available.
+</p>
+
+<h2>Rendering Progress</h2>
+<p>
+The status bar reports the current root (out of four), total processed nodes,
+current depth and stack size. These figures indicate ongoing activity but cannot
+be converted to a reliable percentage complete, because the amount of remaining
+work is not known in advance.
+</p>
+<p><code>Root=3/4, Nodes=12435000, Depth=38, Stack=38</code> (example)</p>
+
+<h2>Related Topics</h2>
+<ul>
+<li><a href="manp7vow.htm">Fractal Types Supported</a></li>
+</ul>
+<hr>
+<footer>ManpWIN Help &copy; November 2026</footer>
+</body>
+</html>

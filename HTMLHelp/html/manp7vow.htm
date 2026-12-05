@@ -274,7 +274,7 @@ of the most well-known Mandelbrot derivatives.
 </p>
 
 <p>
-The fractal was first described by Michael Michelitsch and Otto E. Rössler in 1992.
+The fractal was first described by Michael Michelitsch and Otto E. RÃ¶ssler in 1992.
 </p>
 
 <p>
@@ -284,7 +284,7 @@ imaginary components are replaced by their absolute values before squaring.
 
 <p>
 This mapping is non-analytic, as its real and imaginary components do not satisfy
-the Cauchy–Riemann equations.
+the CauchyÂ–Riemann equations.
 </p>
 
 <pre>
@@ -302,12 +302,12 @@ forms of the Mandelbrot set.
 <ul>
 <li>
 <a href="https://en.wikipedia.org/wiki/Otto_E._R%C3%B6ssler">
-Otto E. Rössler
+Otto E. RÃ¶ssler
 </a>
 </li>
 <li>
 <a href="https://en.wikipedia.org/wiki/Cauchy%E2%80%93Riemann_equations">
-Cauchy–Riemann Equations
+CauchyÂ–Riemann Equations
 </a>
 </li>
 <li>
@@ -418,7 +418,7 @@ precision-aware Rings colouring methods.
 
 <p>
 The Newton fractal visualises the convergence of complex roots using
-Newton’s method. It plots the roots of the equation:
+NewtonÂ’s method. It plots the roots of the equation:
 </p>
 
 <pre>
@@ -594,14 +594,14 @@ many inspired by classic publications and mathematical explorations.
 
 <p>
 A chaotic dynamical system originating from BYTE magazine (December 1986).
-The Hénon map produces strange attractors and complex orbit structures
+The HÃ©non map produces strange attractors and complex orbit structures
 from simple iterative equations.
 </p>
 
 <h4>Numeric Gargoyles</h4>
 
 <p>
-Inspired by Clifford A. Pickover’s <i>The Loom of God</i> (pp. 266–267),
+Inspired by Clifford A. PickoverÂ’s <i>The Loom of God</i> (pp. 266Â–267),
 this fractal explores unusual numeric transformations that produce
 intricate and often surreal patterns.
 </p>
@@ -674,17 +674,65 @@ Tetration-based fractals exhibit intricate boundary behaviour and
 extreme sensitivity to initial conditions.
 </p>
 
-<h4>Kleinian</h4>
+<h4>Quasi-Fuchsian and Kleinian Fractals</h4>
 
 <p>
-A fractal based on Kleinian groups, involving Möbius transformations
-in the complex plane. These fractals produce highly detailed and often
-symmetrical structures.
+ManpWIN includes Apollonian circle packings and Quasi-Fuchsian limit sets
+constructed from MÃ¶bius transformations. The Kleinian families can form
+intricate spirals, rings, circular chains and repeating structures.
 </p>
 
 <p>
-They are closely related to hyperbolic geometry and group theory,
-resulting in patterns that can resemble tilings or recursive symmetries.
+The Kleinian renderer offers Standard and Special Words sampling methods.
+Epsilon controls rendering speed and fine detail, while Threshold limits
+traversal depth. Each generator root is explored without an arbitrary
+DFS node-count limit; complex images can take considerable time.
+</p>
+
+<p>
+<a href="manpqf01.htm">Read more about Quasi-Fuchsian and Kleinian fractals</a>.
+</p>
+
+<h4>Doyle Spirals</h4>
+
+<p>
+Doyle Spirals generate spiral circle packings using two spiral parameters.
+Fifteen rendering modes are available, divided into five circle modes,
+five hexagon modes and five bubble modes. These include filled shapes,
+three-dimensional lighting, glossy highlights and silver finishes.
+Circle inversion provides additional variations.
+</p>
+
+<p>
+<a href="manpdoyl.htm">Read more about Doyle Spirals and their rendering options</a>.
+</p>
+
+<h4>Menger Sponges</h4>
+
+<p>
+The Menger Sponge family contains 27 three-dimensional fractal constructions,
+including classical sponges, Vicsek crosses, Cantor dust, Sierpinski constructions,
+the five Platonic solids, crystal growth, spherical and recursive cubic constructions.
+</p>
+
+<p>
+The Generalised Recursive Construction offers selectable geometric primitives,
+child arrangements, scaling, spacing and central object rules. Rotated and Curved
+Spiral Constructions extend the family with spiral arrangements, individual
+primitive rotation, surface curvature and connecting rods.
+</p>
+
+<p>
+All 27 subtypes support five colour modes, including normal palette colouring
+and four construction-based alternatives. The renderer uses recursive geometry
+generation and a Z-buffer for hidden-surface removal. Interactive previews,
+mouse rotation, lighting and perspective controls allow the constructions to be
+explored in three dimensions. Parameter animation also supports 3D rotation,
+lighting, perspective and recursion depth.
+</p>
+
+<p>
+<a href="manpmeng.htm">Read more about Menger Sponges and recursive 3D constructions</a>.
 </p>
 
 <h2>Slope Shading</h2>
@@ -972,6 +1020,9 @@ or accuracy depending on the selected rendering method.
 
 <ul>
 <li><a href="manpring.htm">Rings Fractals</a></li>
+<li><a href="manpqf01.htm">Quasi-Fuchsian and Kleinian Fractals</a></li>
+<li><a href="manpdoyl.htm">Doyle Spirals</a></li>
+<li><a href="manpmeng.htm">Menger Sponges</a></li>
 <li><a href="manp7pre.htm">Precision and Speed</a></li>
 <li><a href="manp7fra.htm">Fractint Documentation</a></li>
 <li><a href="manp7for.htm">Formula Documentation</a></li>
@@ -981,7 +1032,7 @@ or accuracy depending on the selected rendering method.
 
 <hr>
 <footer>
-  ManpWIN Help &copy; November 2026
+  ManpWIN Help &copy; December 2026
 </footer>
 
 </body>

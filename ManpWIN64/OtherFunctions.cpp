@@ -68,7 +68,8 @@ int	COtherFunctions::InitOtherFunctions(WORD typeIn, int subtypeIn, HWND hwndIn,
 	case TRIANGLES:
 	case SIERPINSKIFLOWERS:
 	case APOLLONIUS:
-	case APOLLONIUSIFS:
+	case QUASIFUCHSIAN:
+	case MENGER:
 	case GEOMETRY:
 	case MALTHUS:
 	    break;		// nothing to do here
@@ -923,63 +924,11 @@ int	COtherFunctions::RunOtherFunctions(WORD type, BYTE *SpecialFlag, long *itera
 	    return 0;
 
 	case PASCALTRIANGLE:
-	    COtherFunctions::DoPascal();
+	    DoPascal();
 	    return 0;
 
-	case APOLLONIUSIFS:
-	    {
-	    long    n;
-	    int	    ix,iy;
-	    double  x=0.2,y=0.3,x1=0,y1=0,r=SQRT3;
-	    double  a0,b0,f1x,f1y;
-	    long    count = 10000000;
-	    DWORD   colour;
-
-	    Plot.InitPlot(threshold, TrueCol, &gManp->wpixels, xdots, ydots, xdots, ydots, Dib->BitsPerPixel, Dib, USEPALETTE);
-	    xscale = (double) (xdots - 1) / (mandel_width * ScreenRatio);
-	    yscale = (double) (ydots - 1) / mandel_width;
-
-	    count = (long)param[0];
-	    colour = (DWORD)param[1];
-	    *totpasses = 10;
-	    srand((unsigned)time(NULL));			// randomise things
-
-	    for (n = 0; n < count; n++) 
-		{
-		if (UserData(hwnd) == -1)		// user pressed a key?
-		    return -1;
-		*curpass = n * 10 / count;
-		a0 = 3 * (1 + r - x) / (pow(1 + r - x,2.0) + y*y) - (1 + r) / (2+r);
-		b0 = 3 * y / (pow(1 + r - x,2.0) + y*y);
-		f1x = a0 / (a0*a0 + b0*b0);
-		f1y = -b0 / (a0*a0 + b0*b0);
-		switch (rand()%3) 
-		    {
-		    case 0:
-			x1 = 3 * (1 + r - x) / (pow(1 + r - x,2.0) + y*y) - (1 + r) / (2 + r);
-			y1 = 3 * y / (pow(1 + r - x,2.0) + y*y);
-			break;
-		    case 1:
-			x1 = -f1x / 2 - f1y * r / 2;
-			y1 = f1x * r / 2 - f1y / 2;
-			break;
-		    case 2:
-			x1 = -f1x / 2 + f1y * r / 2;
-			y1 = -f1x * r / 2 - f1y / 2;
-			break;
-		    }
-		if (n < 100)
-		    continue;
-		ix = (int)((x - hor) * xscale);
-		iy = (int)((vert + mandel_width - y) * yscale);
-
-		x = x1;
-		y = y1;
-		if (ix < 0 || iy < 0 || ix >= xdots || iy >= ydots)
-		    continue;
-		Plot.PlotPoint((WORD)ix, (WORD)iy, colour);
-		}
-	    }
+	case QUASIFUCHSIAN:
+	    RunQuasiFuchsian();
 	    return 0;
 
 	case GEOMETRY:
@@ -997,6 +946,14 @@ int	COtherFunctions::RunOtherFunctions(WORD type, BYTE *SpecialFlag, long *itera
 	case JULIBROT:
 	case JULIBROTFP:
 	    RunJulibrot(xdots, ydots, threshold);
+	    break;
+
+	case DOYLESPIRALS:
+	    RunDoyleSpirals();
+	    break;
+
+	case MENGER:
+	    RunMengerSponge();
 	    break;
 
 	}

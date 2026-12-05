@@ -74,7 +74,7 @@ class CManp
 	void	ConvertString2Bignum(mpfr_t num, char *s);
 	int	GenOscillatorScript(HWND hwnd, char *filename);
 	int	GenOscMorphScript(HWND hwnd, char *filename);
-	int	GenParameterScript(HWND hwnd, char *filename);
+	int	GenParameterScript(HWND hwnd, char *filename, bool Anim3D = false);
 	int	InitRTJulia(HWND hwnd);
 	void	RTJuliaOrbits(RGBTRIPLE colour, int count);
 	int	DrawJulia(HWND hwnd, POINTS ptCurrent);
@@ -84,6 +84,8 @@ class CManp
 	void	AnalysePalette(char *s);
 	void	AnalyseDistEst(char *s);
 	void	analyse_3d(char *s);
+	void    Analyse3DandLighting(const char *s);
+	Transformation3D GetDefault3DSettings(void);
 	void	AnalyseRotation(char *s);
 	void	AnalyseMethod(char *s);
 	void	analyse_inside(char *s);
@@ -111,6 +113,8 @@ class CManp
 	void	DoCaption(HWND hwnd, char *szTitleName);
 	void	ToggleJulia(HWND hwnd, POINTS &CursorLocShort);
 	void	UpdateAnimParamValues(void);
+	double	*Get3DAnimParam(int ParamNumber);
+	bool	Supports3DTransformation(void);
 	void	InitAnimParamValues(void);
 	void	BuildJuliaFormulaString(void);
 	void	InitFract(int type);
@@ -128,6 +132,7 @@ class CManp
 	void	SetViewAffineRotation();
 	int	ProcessInvert(char *s);
 	void	SetFractintViewAffine(double Xmagfactor, double Rotation, double Skew);
+
 
 	// script stuff
 	int	GenerateFractalFrame(HWND hwnd, char *FileName, int TotalFrames, int ThisFrame);
@@ -294,6 +299,9 @@ class CManp
 	JoukowskiTransformParams    JoukowskiParams;	// user selected params for Joukowski transformations
 	TwistTransformParams	    TwistParams;	// user selected params for Twist/twirl transformations
 
+	Transformation3D	    View3D;		// used for 3D rotation, lighting and perspective
+	bool			    Using3DandLighting = false;
+
 	RECT 		WARect;				// this is the usable screen taking taskbar into account
 	long		fillcolor = -1;			// tesseral fillcolor: -1=normal 0 means don't fill
 	int		colors = 256; 			// maximum colors available
@@ -361,6 +369,8 @@ class CManp
 	char		InvJuliaStatus[MAXLINE];
 	char		PertErrorMessage[MAXLINE];
 	char		SlopeStatus[MAXLINE];
+	char		QuasiFuchsianStatus[MAXLINE];
+	char		MengerStatus[MAXLINE];
 	char		SlopeErrorMessage[MAXLINE];
 	int		CurrentRenderMode = NOMULTITHREAD;	// to decide how to exit threads cleanly
 	bool		UseMutex = false;		// trade off speed for accuracy
@@ -385,6 +395,54 @@ class CManp
 	int		CurrentFrame = 0;		// used to increment to the next frame when the timer ticks
 	BOOL		Return2Start = FALSE;		// do we want to go backwards to the start?
 
+	/**************************************************************************
+	    Universal 3D Lighting Controls
+
+	    Shared default illumination settings for fractal types
+	    that support configurable 3D lighting.
+
+	    Values:
+		[0] Light azimuth       (degrees)
+		[1] Light elevation     (degrees)
+		[2] Ambient intensity   (%)
+		[3] Diffuse intensity   (%)
+		[4] Fill light azimuth  (degrees)
+		[5] Fill light strength (%)
+
+	    These values provide defaults for individual fractal types.
+
+	    Fractal-specific lighting values may be stored separately
+	    in gManp->param[] and persisted through PAR files.
+	**************************************************************************/
+
+	double LightingControl[6] =
+	    {
+	    45.0, 35.0, 25.0, 75.0, 225.0, 0.0
+	    };
+
+
+	/**************************************************************************
+	    InitLightingParams()
+
+	    Initialise the six lighting parameters of a fractal from the
+	    universal lighting defaults.
+
+	    Parameters:
+		firstParam - Index of the first lighting parameter.
+
+	    Notes:
+		The caller must ensure that the parameter array contains
+		at least firstParam + 6 elements.
+
+		Call when initialising a new fractal, not when restoring
+		lighting values already loaded from a PAR file.
+	**************************************************************************/
+
+	void InitLightingParams(int firstParam = 10)
+	    {
+	    for (int i = 0; i < 6; i++)
+		param[firstParam + i] = LightingControl[i];
+	    }
 
 	std::vector<ExpComplex>	ExpXSubN{ 0 };		// references
 	std::vector<Complex>	XSubN{ 0 };

@@ -13,7 +13,7 @@
 #pragma once
 
 //*******************************************************************************************
-#define	MAXTYPE	247				// Remember to edit this when we add fractals
+#define	MAXTYPE	249				// Remember to edit this when we add fractals
 //*******************************************************************************************
 
 #define	NUMPARAM		10
@@ -110,15 +110,15 @@ struct SlopeSpecificStuff			// database of Slope fractals
     };
 
 /**************************************************************************
-Database of Rings fractal formulas.
+    Database of Rings fractal formulae.
 
-Each entry defines the formula name, parameter labels,
-default values, number of active parameters and bailout value.
+    Each entry defines the formula name, parameter labels,
+    default values, number of active parameters and bailout value.
 **************************************************************************/
 
 struct RingSpecificStuff
     {
-    char    *name;			// Name of the fractal
+    char    *name;			// Name of the fractal subtype
     char    *paramname[NUMPARAM];	// Parameter names
     double  paramvalue[NUMPARAM];	// Default parameter values
     int     numparams;			// Number of active parameters
@@ -129,13 +129,57 @@ struct RingSpecificStuff
     double  width;			// Initial view width
     };
 
-//extern	struct	fractalspecificstuff	MarcusSpecific[];	// default values for each 
+/**************************************************************************
+    Quasi-Fuchsian fractal subtype database.
+
+    Contains the default parameters and viewing coordinates for each
+    subtype, including the original Apollonius IFS.
+
+    The rendering algorithm is selected by the subtype number.
+**************************************************************************/
+
+struct FuchsianSpecificStuff
+    {
+    char	*name;			// Name of the fractal subtype
+    char	*paramname[NUMPARAM];	// Parameter names
+    double	paramvalue[NUMPARAM];	// Default parameter values
+    int		numparams;		// Number of active parameters
+    long	maxIteration;		// Maximum iterations or DFS depth
+    double	xmin;			// Initial left coordinate
+    double	ymin;			// Initial bottom coordinate
+    double	width;			// Initial view width
+    };
+
+/**************************************************************************
+    Menger fractal subtype database.
+
+    Contains the mathematical parameters, default viewing coordinates
+    and default 3D transformation and lighting settings.
+
+    The rendering algorithm is selected by the positional subtype number.
+**************************************************************************/
+
+struct MengerSpecificStuff
+    {
+    char    *name;               // Name of the fractal subtype
+    char    *paramname[NUMPARAM]; // Parameter names
+    double  paramvalue[NUMPARAM];// Default parameter values
+    int     numparams;           // Number of active parameters
+    int     children;            // Children per recursive subdivision
+    double  xmin;                // Initial left coordinate
+    double  ymin;                // Initial bottom coordinate
+    double  width;               // Initial view width
+    Transformation3D View3D;     // Default 3D viewing parameters
+    };
+
 extern	struct	AlternativeSpecificStuff	TierazonSpecific[];	// default values for each 
 extern	struct	AlternativeSpecificStuff	MandelDerivSpecific[];	// default values for each 
 extern	struct	SlopeSpecificStuff		SlopeDerivSpecific[];	// default values for each 
 extern	struct	SlopeSpecificStuff		SlopeFwdDiffSpecific[];	// default values for each 
 extern	struct	PerturbationSpecificStuff	PerturbationSpecific[];	// default values for each 
 extern	struct	RingSpecificStuff		RingSpecific[];		// default values for each 
+extern	struct	FuchsianSpecificStuff		FuchsianSpecific[];	// default values for each 
+extern	struct	MengerSpecificStuff		MengerSpecific[];	// default values for each 
 
 #define	ROTATION	0			// axes and animation schemes
 #define XAXIS		1

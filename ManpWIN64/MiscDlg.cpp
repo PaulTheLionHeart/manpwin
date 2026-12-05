@@ -10,6 +10,9 @@
 #include "SafeStrings.h"
 #include "Hailstone.h"
 #include "Manp.h"
+#include "Preview.h"
+#include "Matrix.h"
+#include <cmath>
 
 extern	char	*InitCond[];		// initial conditions for direct formula parsing 
 extern	char	*DirectFormula[];	// formulae for direct formula parsing 
@@ -805,6 +808,7 @@ INT_PTR CALLBACK CircleDlg(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam
 		case IDC_FILLED:
 		case IDC_UNFILLED:
 		case IDC_3D:
+		case IDC_3DGLOSS:
 		    switch ((int)LOWORD(wParam))
 			{
 			case IDC_FILLED:
@@ -815,6 +819,9 @@ INT_PTR CALLBACK CircleDlg(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam
 			    break;
 			case IDC_3D:
 			    FilledCircle = 3;
+			    break;
+			case IDC_3DGLOSS:
+			    FilledCircle = 4;
 			    break;
 			}
 		    CheckRadioButton(hDlg, IDC_FILLED, IDC_3D, (int)LOWORD(wParam));
@@ -1374,3 +1381,911 @@ INT_PTR CALLBACK HailstoneDlg(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPa
 	}
     return FALSE;
     }
+
+/**************************************************************************
+    3D Rotation and Lighting Control Dialogue
+
+    Edit rotation, lighting and perspective using Transformation3D.
+
+    Parameter mapping:
+        View3D.Rotation[0] - X rotation
+        View3D.Rotation[1] - Y rotation
+        View3D.Rotation[2] - Z rotation
+
+        View3D.Lighting[0] - Main light azimuth (degrees)
+        View3D.Lighting[1] - Main light elevation (degrees)
+        View3D.Lighting[2] - Ambient intensity (%)
+        View3D.Lighting[3] - Diffuse intensity (%)
+        View3D.Lighting[4] - Fill light azimuth (degrees)
+        View3D.Lighting[5] - Fill light intensity (%)
+
+        View3D.Perspective - Perspective strength (0-100)
+
+    Defaults:
+        Restore the selected subtype's database viewing settings.
+
+    IDOK:
+        Validate and commit all ten viewing parameters.
+
+    IDCANCEL:
+        Close without modifying the current fractal.
+
+    The caller handles recalculation after IDOK.
+
+    Resource: LIGHTINGCONTROL3DDLG
+**************************************************************************/
+
+static const int LightingEditIDs[6] =
+    {
+    IDC_LIGHT_AZIMUTH,
+    IDC_LIGHT_ELEVATION,
+    IDC_LIGHT_AMBIENT,
+    IDC_LIGHT_DIFFUSE,
+    IDC_FILL_AZIMUTH,
+    IDC_FILL_INTENSITY
+    };
+
+/**************************************************************************
+    SetLightingDialogValues()
+
+    Display six lighting values in their corresponding edit controls.
+
+    This function changes dialogue contents only.
+**************************************************************************/
+
+static void SetLightingDialogValues(HWND hDlg, const double values[6])
+    {
+    char buffer[64];
+
+    for (int i = 0; i < 6; i++)
+        {
+        _snprintf_s(buffer, sizeof(buffer), _TRUNCATE, "%.10g", values[i]);
+        SetDlgItemTextA(hDlg, LightingEditIDs[i], buffer);
+        }
+    }
+
+/**************************************************************************
+    GetLightingDialogValues()
+
+    Read and validate all six edit controls.
+
+    Reject:
+        Empty or non-numeric values.
+        NaN or infinity.
+        Values outside the permitted ranges.
+
+    Parameters are copied into the supplied output array only
+    when every field is valid.
+
+    Return:
+        true  - All six values are valid.
+        false - An error was displayed; dialogue remains open.
+**************************************************************************/
+
+static bool GetLightingDialogValues(HWND hDlg, double values[6])
+    {
+    static const double minimum[6] =
+        {
+          0.0, -90.0, 0.0, 0.0,   0.0, 0.0
+        };
+
+    static const double maximum[6] =
+        {
+        360.0,  90.0, 100.0, 100.0, 360.0, 100.0
+        };
+
+    static const char *fieldNames[6] =
+        {
+        "Main light azimuth",
+        "Main light elevation",
+        "Ambient intensity",
+        "Diffuse intensity",
+        "Fill light azimuth",
+        "Fill light intensity"
+        };
+
+    double temporary[6];
+    char buffer[64];
+    char trailing;
+
+    for (int i = 0; i < 6; i++)
+        {
+        GetDlgItemTextA(hDlg, LightingEditIDs[i], buffer, (int)sizeof(buffer));
+
+        /******************************************************************
+            The optional second conversion detects unexpected
+            non-whitespace characters after the number.
+        ******************************************************************/
+
+        if (sscanf_s(buffer, " %lf %c", &temporary[i], &trailing,
+            (unsigned)sizeof(trailing)) != 1 ||
+            !_finite(temporary[i]) ||
+            temporary[i] < minimum[i] ||
+            temporary[i] > maximum[i])
+            {
+            char message[256];
+
+            _snprintf_s(message, sizeof(message), _TRUNCATE, "%s must be between %.0f and %.0f.", fieldNames[i], minimum[i], maximum[i]);
+            MessageBoxA(hDlg, message, "3D Lighting Control", MB_OK | MB_ICONEXCLAMATION);
+            SetFocus(GetDlgItem(hDlg, LightingEditIDs[i]));
+            SendDlgItemMessage(hDlg, LightingEditIDs[i], EM_SETSEL, 0, -1);
+            return false;
+            }
+        }
+
+    /**********************************************************************
+        Commit the validated results to the caller's array.
+    **********************************************************************/
+
+    for (int i = 0; i < 6; i++)
+        values[i] = temporary[i];
+
+    return true;
+    }
+
+
+/**************************************************************************
+    Rotation and Lighting Scrollbar Controls
+
+    Map the nine edit fields to their corresponding scrollbars.
+    Scrollbars use integer positions; edit fields may contain decimals.
+**************************************************************************/
+
+struct RotationLightingScroll
+    {
+    int EditID;
+    int ScrollID;
+    int Minimum;
+    int Maximum;
+    };
+
+static const RotationLightingScroll RLScrolls[] =
+    {
+    { IDC_X_ROTATION,         IDC_SCROLLBAR_X,               -180, 180 },
+    { IDC_Y_ROTATION,         IDC_SCROLLBAR_Y,               -180, 180 },
+    { IDC_Z_ROTATION,         IDC_SCROLLBAR_Z,               -180, 180 },
+    { IDC_LIGHT_AZIMUTH,      IDC_SCROLLBAR_LIGHT_AZIMUTH,      0, 360 },
+    { IDC_LIGHT_ELEVATION,    IDC_SCROLLBAR_LIGHT_ELEVATION,  -90, 90  },
+    { IDC_LIGHT_AMBIENT,      IDC_SCROLLBAR_LIGHT_AMBIENT,      0, 100 },
+    { IDC_LIGHT_DIFFUSE,      IDC_SCROLLBAR_LIGHT_DIFFUSE,      0, 100 },
+    { IDC_FILL_AZIMUTH,       IDC_SCROLLBAR_FILL_AZIMUTH,      0, 360 },
+    { IDC_FILL_INTENSITY,     IDC_SCROLLBAR_FILL_INTENSITY,    0, 100 },
+    { IDC_PERSPECTIVE,        IDC_SCROLLBAR_PERSPECTIVE,       0, 100 }
+    };
+
+static const int RLScrollCount = sizeof(RLScrolls) / sizeof(RLScrolls[0]);
+
+
+/**************************************************************************
+    SyncRotationLightingScrollbar()
+
+    Update one scrollbar from its associated edit control.
+    Does not modify the edit field or fractal parameters.
+**************************************************************************/
+
+static void SyncRotationLightingScrollbar(HWND hDlg, int Index)
+    {
+    const RotationLightingScroll &Control = RLScrolls[Index];
+
+    char Buffer[64];
+    char Trailing;
+    double Value;
+
+    GetDlgItemTextA(hDlg, Control.EditID, Buffer, sizeof(Buffer));
+
+    if (sscanf_s(Buffer, " %lf %c", &Value, &Trailing,
+	(unsigned)sizeof(Trailing)) != 1 || !_finite(Value))
+	return;
+
+    if (Value < Control.Minimum)
+	Value = Control.Minimum;
+
+    if (Value > Control.Maximum)
+	Value = Control.Maximum;
+
+    int Position = (int)(Value >= 0.0 ? Value + 0.5 : Value - 0.5);
+
+    SetScrollPos(GetDlgItem(hDlg, Control.ScrollID), SB_CTL, Position, TRUE);
+    }
+
+
+/**************************************************************************
+    InitRotationLightingScrollbars()
+
+    Initialise the range and position of all ten scrollbars.
+**************************************************************************/
+
+static void InitRotationLightingScrollbars(HWND hDlg)
+    {
+    for (int i = 0; i < RLScrollCount; i++)
+	{
+	const RotationLightingScroll &Control = RLScrolls[i];
+
+	HWND hScroll = GetDlgItem(hDlg, Control.ScrollID);
+
+	SetScrollRange(hScroll, SB_CTL, Control.Minimum, Control.Maximum, FALSE);
+	SyncRotationLightingScrollbar(hDlg, i);
+	}
+    }
+
+
+/**************************************************************************
+    HandleRotationLightingScroll()
+
+    Handle scrollbar movement and update the associated edit field.
+
+    Return TRUE when the scrollbar belongs to this dialogue.
+**************************************************************************/
+
+static BOOL HandleRotationLightingScroll(HWND hDlg, WPARAM wParam, LPARAM lParam)
+    {
+    HWND hScroll = (HWND)lParam;
+
+    if (!hScroll)
+	return FALSE;
+
+    int ScrollID = GetDlgCtrlID(hScroll);
+
+    for (int i = 0; i < RLScrollCount; i++)
+	{
+	const RotationLightingScroll &Control = RLScrolls[i];
+
+	if (Control.ScrollID != ScrollID)
+	    continue;
+
+	int Position = GetScrollPos(hScroll, SB_CTL);
+
+	switch (LOWORD(wParam))
+	    {
+	    case SB_LINELEFT:
+		Position--;
+		break;
+
+	    case SB_LINERIGHT:
+		Position++;
+		break;
+
+	    case SB_PAGELEFT:
+		Position -= 10;
+		break;
+
+	    case SB_PAGERIGHT:
+		Position += 10;
+		break;
+
+	    case SB_THUMBPOSITION:
+	    case SB_THUMBTRACK:
+		Position = (short)HIWORD(wParam);
+		break;
+
+	    case SB_LEFT:
+		Position = Control.Minimum;
+		break;
+
+	    case SB_RIGHT:
+		Position = Control.Maximum;
+		break;
+
+	    default:
+		return TRUE;
+	    }
+
+	if (Position < Control.Minimum)
+	    Position = Control.Minimum;
+
+	if (Position > Control.Maximum)
+	    Position = Control.Maximum;
+
+	SetScrollPos(hScroll, SB_CTL, Position, TRUE);
+	SetDlgItemInt(hDlg, Control.EditID, Position, TRUE);
+
+	return TRUE;
+	}
+
+    return FALSE;
+    }
+
+/**************************************************************************
+    RedrawRotationLightingPreview()
+
+    Read the current rotation and lighting controls and redraw the
+    preview cube.
+
+    Invalid or incomplete values are ignored during interactive editing.
+    Final validation remains the responsibility of IDOK.
+
+    No current fractal parameters are modified.
+**************************************************************************/
+
+static CPreview MengerPreview;				// the main preview class
+
+// a bunch of externs found in MengerSponge.cpp
+extern int BuildMengerPreviewGeometry(int depth);
+extern void ClearMengerPreviewGeometry();
+extern void DrawMengerPreviewGeometry(CPreview& Preview, const double Rotation[3], const double Lighting[6], double Perspective);
+extern void LoadMengerParams(void);
+
+static void RedrawRotationLightingPreview(HWND hDlg)
+    {
+    if (!MengerPreview.OpenDlgFlag)
+	return;
+
+    double Values[10];
+    char Buffer[64];
+    char Trailing;
+
+    /**********************************************************************
+	Read all ten controls without displaying validation errors.
+    **********************************************************************/
+
+    for (int i = 0; i < RLScrollCount; i++)
+	{
+	const RotationLightingScroll &Control = RLScrolls[i];
+
+	GetDlgItemTextA(hDlg, Control.EditID, Buffer, sizeof(Buffer));
+
+	if (sscanf_s(Buffer, " %lf %c", &Values[i], &Trailing,
+	    (unsigned)sizeof(Trailing)) != 1 ||
+	    !_finite(Values[i]) ||
+	    Values[i] < Control.Minimum ||
+	    Values[i] > Control.Maximum)
+	    return;
+	}
+
+    /**********************************************************************
+	Separate rotation and lighting values.
+    **********************************************************************/
+
+    double Rotation[3];
+    double Lighting[6];
+
+    for (int i = 0; i < 3; i++)
+	Rotation[i] = Values[i];
+
+    for (int i = 0; i < 6; i++)
+	Lighting[i] = Values[i + 3];
+
+    const double Perspective = Values[9];
+
+    /**********************************************************************
+	Render and display the new preview.
+    **********************************************************************/
+
+    DrawMengerPreviewGeometry(MengerPreview, Rotation, Lighting, Perspective);
+    MengerPreview.Preview(hDlg);
+    }
+
+/**************************************************************************
+    Menger preview mouse rotation.
+
+    The rows of MengerOrientation are the transformed X, Y and Z basis
+    vectors.  CMatrix uses row vectors and composes X, Y, Z rotations
+    in that order.  Mouse increments are post-multiplied so they act
+    around the viewer's axes, not the original object's axes.
+
+    The matrix is authoritative while dragging.  The dialog's Euler
+    angles are kept in sync for display and final rendering.
+**************************************************************************/
+
+static double MengerOrientation[3][3];
+
+static double WrapMengerAngle(double angle)
+    {
+    while (angle > 180.0) angle -= 360.0;
+    while (angle < -180.0) angle += 360.0;
+    return angle;
+    }
+
+static void SetMengerOrientationFromControls(HWND hDlg)
+    {
+    double angle[3];
+    char buffer[64];
+    char trailing;
+
+    for (int i = 0; i < 3; i++)
+        {
+        GetDlgItemTextA(hDlg, RLScrolls[i].EditID, buffer, sizeof(buffer));
+        if (sscanf_s(buffer, " %lf %c", &angle[i], &trailing,
+            (unsigned)sizeof(trailing)) != 1 || !_finite(angle[i]))
+            return;
+        }
+
+    CMatrix mat;
+    mat.InitTransformation(0.0, 0.0, 0.0, angle[0], angle[1], angle[2]);
+
+    for (int i = 0; i < 3; i++)
+        {
+        const double x = (i == 0) ? 1.0 : 0.0;
+        const double y = (i == 1) ? 1.0 : 0.0;
+        const double z = (i == 2) ? 1.0 : 0.0;
+        mat.DoTransformation(&MengerOrientation[i][0], &MengerOrientation[i][1], &MengerOrientation[i][2], x, y, z);
+        }
+    }
+
+/**************************************************************************
+    ApplyMengerMouseRotation()
+
+    Apply one screen-relative incremental rotation to the CURRENT
+    orientation.  No Euler angle is used as the incremental state.
+**************************************************************************/
+
+static void ApplyMengerMouseRotation(double xAngle, double yAngle, double zAngle)
+    {
+    CMatrix delta;
+    delta.InitTransformation(0.0, 0.0, 0.0, xAngle, yAngle, zAngle);
+
+    double increment[3][3];
+    double result[3][3];
+
+    for (int i = 0; i < 3; i++)
+        {
+        const double x = (i == 0) ? 1.0 : 0.0;
+        const double y = (i == 1) ? 1.0 : 0.0;
+        const double z = (i == 2) ? 1.0 : 0.0;
+        delta.DoTransformation(&increment[i][0], &increment[i][1], &increment[i][2], x, y, z);
+        }
+
+    for (int i = 0; i < 3; i++)
+        for (int j = 0; j < 3; j++)
+            {
+            result[i][j] = 0.0;
+            for (int k = 0; k < 3; k++)
+                result[i][j] += MengerOrientation[i][k] * increment[k][j];
+            }
+
+    for (int i = 0; i < 3; i++)
+        for (int j = 0; j < 3; j++)
+            MengerOrientation[i][j] = result[i][j];
+    }
+
+/**************************************************************************
+    UpdateMengerRotationControls()
+
+    Decompose the current rotation matrix using ManpWIN's X-Y-Z
+    Euler convention.  Choose the equivalent solution nearest the
+    displayed values to reduce slider jumps around +/-90 degrees.
+**************************************************************************/
+
+static void UpdateMengerRotationControls(HWND hDlg)
+    {
+    const double degrees = 57.29577; // same conversion as CMatrix
+    double sy = MengerOrientation[0][2];
+    if (sy > 1.0) sy = 1.0;
+    if (sy < -1.0) sy = -1.0;
+
+    double angle[3];
+    angle[1] = asin(sy) * degrees;
+
+    if (fabs(MengerOrientation[0][0]) + fabs(MengerOrientation[0][1]) > 1.0e-8)
+        {
+        angle[0] = atan2(-MengerOrientation[1][2], MengerOrientation[2][2]) * degrees;
+        angle[2] = atan2(-MengerOrientation[0][1], MengerOrientation[0][0]) * degrees;
+        }
+    else
+        {
+        // At gimbal lock retain the previous Z value.  The full
+        // orientation still exists in MengerOrientation.
+        char buffer[64];
+        GetDlgItemTextA(hDlg, RLScrolls[2].EditID, buffer, sizeof(buffer));
+        angle[2] = atof(buffer);
+        const double combination = atan2(MengerOrientation[1][0], MengerOrientation[1][1]) * degrees;
+        angle[0] = (sy >= 0.0) ? combination - angle[2] : angle[2] - combination;
+        }
+
+    for (int i = 0; i < 3; i++)
+        angle[i] = WrapMengerAngle(angle[i]);
+
+    // X+180, 180-Y, Z+180 describes the same orientation.
+    double alternate[3] =
+        {
+        WrapMengerAngle(angle[0] + 180.0),
+        WrapMengerAngle((angle[1] >= 0.0) ? 180.0 - angle[1] : -180.0 - angle[1]),
+        WrapMengerAngle(angle[2] + 180.0)
+        };
+
+    double cost[2] = { 0.0, 0.0 };
+    for (int i = 0; i < 3; i++)
+        {
+        char buffer[64];
+        GetDlgItemTextA(hDlg, RLScrolls[i].EditID, buffer, sizeof(buffer));
+        const double previous = atof(buffer);
+        const double d1 = WrapMengerAngle(angle[i] - previous);
+        const double d2 = WrapMengerAngle(alternate[i] - previous);
+        cost[0] += d1 * d1;
+        cost[1] += d2 * d2;
+        }
+
+    const double *chosen = (cost[1] < cost[0]) ? alternate : angle;
+
+    for (int i = 0; i < 3; i++)
+        {
+        char buffer[64];
+        _snprintf_s(buffer, sizeof(buffer), _TRUNCATE, "%.10g", chosen[i]);
+        SetDlgItemTextA(hDlg, RLScrolls[i].EditID, buffer);
+        SyncRotationLightingScrollbar(hDlg, i);
+        }
+    }
+
+/**************************************************************************
+    Initialise the rotation, lighting and perspective edit controls
+    from the supplied 3D viewing configuration.
+
+    Used for dialogue initialisation and restoring database defaults.
+**************************************************************************/
+
+static void Set3DDialogValues(HWND hDlg, const Transformation3D& View3D)
+    {
+    char Buffer[64];
+
+    for (int i = 0; i < 3; i++)
+	{
+	_snprintf_s(Buffer, sizeof(Buffer), _TRUNCATE, "%.10g", WrapMengerAngle(View3D.Rotation[i]));
+	SetDlgItemTextA(hDlg, RLScrolls[i].EditID, Buffer);
+	}
+
+    SetLightingDialogValues(hDlg, View3D.Lighting);
+
+    _snprintf_s(Buffer, sizeof(Buffer), _TRUNCATE, "%.10g", View3D.Perspective);
+    SetDlgItemTextA(hDlg, IDC_PERSPECTIVE, Buffer);
+    }
+
+/**************************************************************************
+    Compare two 3D viewing configurations.
+
+    Return true if rotation, lighting or perspective differs.
+
+    Allow for rounding when values pass through dialogue edit controls
+    and equivalent rotation angles.
+**************************************************************************/
+
+static bool Different3DSettings(const Transformation3D& A, const Transformation3D& B)
+    {
+    const double Tolerance = 1.0e-4;
+
+    for (int i = 0; i < 3; i++)
+	{
+	if (fabs(WrapMengerAngle(A.Rotation[i] - B.Rotation[i])) > Tolerance)
+	    return true;
+	}
+
+    for (int i = 0; i < 6; i++)
+	{
+	if (fabs(A.Lighting[i] - B.Lighting[i]) > Tolerance)
+	    return true;
+	}
+
+    return fabs(A.Perspective - B.Perspective) > Tolerance;
+    }
+
+/**************************************************************************
+    LightingControlDlg()
+
+    Handle the 3D Rotation and Lighting Control modal dialogue.
+
+    Initialise three rotation controls and six lighting controls.
+    Synchronise scrollbars and edit fields.
+
+    All parameters are validated before any are committed.
+
+    This procedure does not start a render itself.
+    The caller receives IDOK only when valid values were committed.
+**************************************************************************/
+
+INT_PTR CALLBACK LightingControlDlg(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam)
+    {
+    static int DraggingPreview = 0;      // 0 = none, 1 = left, 2 = right
+    static POINT LastMouse = { 0, 0 };
+    static BOOL MengerDefaultsRequested = FALSE;
+
+    switch (message)
+	{
+	case WM_INITDIALOG:
+	    {
+	    DraggingPreview = FALSE;
+	    MengerDefaultsRequested = FALSE;
+
+	    /**************************************************************
+		Initialise rotation, lighting and perspective controls.
+	    **************************************************************/
+
+	    Set3DDialogValues(hDlg, gManp->View3D);
+
+	    InitRotationLightingScrollbars(hDlg);
+	    SetMengerOrientationFromControls(hDlg);
+
+	    /**************************************************************
+		Initialise the Menger preview.
+
+		Convert from dialogue units to screen pixels.
+	    **************************************************************/
+
+	    RECT PreviewRect = { 20, 98, 130, 190 };
+
+	    MapDialogRect(hDlg, &PreviewRect);
+
+	    MengerPreview.HorOffset = (WORD)PreviewRect.left;
+	    MengerPreview.VertOffset = (WORD)PreviewRect.top;
+	    MengerPreview.PreviewWidth = (WORD)(PreviewRect.right - PreviewRect.left);
+	    MengerPreview.PreviewHeight = (WORD)(PreviewRect.bottom - PreviewRect.top);
+
+	    SetDlgItemInt(hDlg, IDC_DEPTH, 2, FALSE);
+	    BuildMengerPreviewGeometry(2);
+
+	    if (MengerPreview.InitPreview(hDlg) != 0)
+		{
+		MessageBoxA(hDlg, "Unable to initialise Menger preview.", "ManpWIN", MB_OK | MB_ICONEXCLAMATION);
+		}
+	    else
+		{
+		MengerPreview.PreviewDib.ClearDib(0, 0, 0);
+		RedrawRotationLightingPreview(hDlg);
+		}
+
+	    return TRUE;
+	    }
+
+	case WM_LBUTTONDOWN:
+	case WM_RBUTTONDOWN:
+	    {
+	    POINT pt = { GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam) };
+	    RECT PreviewRect = { 20, 98, 130, 190 };
+	    MapDialogRect(hDlg, &PreviewRect);
+
+	    if (MengerPreview.OpenDlgFlag && PtInRect(&PreviewRect, pt))
+		{
+		SetMengerOrientationFromControls(hDlg);
+		DraggingPreview = (message == WM_LBUTTONDOWN) ? 1 : 2;
+		LastMouse = pt;
+		SetCapture(hDlg);
+		return TRUE;
+		}
+	    break;
+	    }
+
+	case WM_MOUSEMOVE:
+	    {
+	    if (!DraggingPreview || GetCapture() != hDlg)
+		break;
+
+	    POINT pt = { GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam) };
+	    const int dx = pt.x - LastMouse.x;
+	    const int dy = pt.y - LastMouse.y;
+	    LastMouse = pt;
+
+	    if (dx == 0 && dy == 0)
+		return TRUE;
+
+	    const double sensitivity = 0.5;  // degrees per mouse pixel
+
+	    if (DraggingPreview == 1)
+		ApplyMengerMouseRotation(-dy * sensitivity, -dx * sensitivity, 0.0);
+	    else
+		ApplyMengerMouseRotation(0.0, 0.0, dx * sensitivity);
+
+	    UpdateMengerRotationControls(hDlg);
+	    RedrawRotationLightingPreview(hDlg);
+	    return TRUE;
+	    }
+
+	case WM_LBUTTONUP:
+	case WM_RBUTTONUP:
+	    {
+	    const int button = (message == WM_LBUTTONUP) ? 1 : 2;
+	    if (DraggingPreview == button)
+		{
+		DraggingPreview = 0;
+		if (GetCapture() == hDlg)
+		    ReleaseCapture();
+		return TRUE;
+		}
+	    break;
+	    }
+
+	case WM_CAPTURECHANGED:
+	    DraggingPreview = 0;
+	    return TRUE;
+
+	case WM_CONTEXTMENU:
+	    {
+	    // Prevent the dialog's context menu after right-dragging.
+	    POINT pt = { GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam) };
+	    if (pt.x != -1 || pt.y != -1)
+		{
+		ScreenToClient(hDlg, &pt);
+		RECT PreviewRect = { 20, 98, 130, 190 };
+		MapDialogRect(hDlg, &PreviewRect);
+		if (PtInRect(&PreviewRect, pt))
+		    return TRUE;
+		}
+	    break;
+	    }
+
+	case WM_HSCROLL:
+	    {
+	    if (HandleRotationLightingScroll(hDlg, wParam, lParam))
+		{
+		SetMengerOrientationFromControls(hDlg);
+		RedrawRotationLightingPreview(hDlg);
+		return TRUE;
+		}
+
+	    break;
+	    }
+
+	case WM_PAINT:
+	    {
+	    PAINTSTRUCT ps;
+
+	    BeginPaint(hDlg, &ps);
+	    EndPaint(hDlg, &ps);
+
+	    if (MengerPreview.OpenDlgFlag)
+		MengerPreview.Preview(hDlg);
+
+	    return TRUE;
+	    }
+
+	case WM_COMMAND:
+	    {
+	    int ControlID = LOWORD(wParam);
+
+	    /**************************************************************
+		Update scrollbar when an edit field loses focus.
+	    **************************************************************/
+
+	    if (HIWORD(wParam) == EN_KILLFOCUS)
+		{
+		for (int i = 0; i < RLScrollCount; i++)
+		    {
+		    if (RLScrolls[i].EditID == ControlID)
+			{
+			SyncRotationLightingScrollbar(hDlg, i);
+			if (i < 3)
+			    SetMengerOrientationFromControls(hDlg);
+			RedrawRotationLightingPreview(hDlg);
+			return TRUE;
+			}
+		    }
+		}
+
+	    switch (ControlID)
+		{
+		case IDC_DEPTH:
+		    {
+		    /******************************************************
+			Rebuild the cached Menger geometry at the
+			requested preview depth.
+
+			Keep the current rotation and lighting.
+		    ******************************************************/
+
+		    BOOL Valid = FALSE;
+		    const int Depth = (int)GetDlgItemInt(hDlg, IDC_DEPTH, &Valid, FALSE);
+
+		    if (!Valid || Depth < 0 || Depth > 8)
+			{
+			MessageBoxA(hDlg, "Preview depth must be between 0 and 8.", "ManpWIN", MB_OK | MB_ICONEXCLAMATION);
+			return TRUE;
+			}
+
+		    if (BuildMengerPreviewGeometry(Depth) < 0)
+			{
+			MessageBoxA(hDlg, "Unable to generate preview geometry at this depth.", "ManpWIN", MB_OK | MB_ICONEXCLAMATION);
+			return TRUE;
+			}
+
+		    RedrawRotationLightingPreview(hDlg);
+		    return TRUE;
+		    }
+
+		case IDC_LIGHT_DEFAULTS:
+		    {
+		    /******************************************************
+			Restore the selected subtype's default 3D settings.
+
+			Do not modify the current fractal until OK.
+		    ******************************************************/
+
+		    Set3DDialogValues(hDlg, gManp->GetDefault3DSettings());
+
+		    for (int i = 0; i < RLScrollCount; i++)
+			SyncRotationLightingScrollbar(hDlg, i);
+
+		    SetMengerOrientationFromControls(hDlg);
+		    MengerDefaultsRequested = TRUE;
+		    RedrawRotationLightingPreview(hDlg);
+		    return TRUE;
+		    }
+
+		case IDOK:
+		    {
+		    Transformation3D View3D;
+		    char Buffer[64];
+		    char Trailing;
+
+		    /******************************************************
+			Validate all three rotation parameters.
+		    ******************************************************/
+
+		    for (int i = 0; i < 3; i++)
+			{
+			const RotationLightingScroll& Control = RLScrolls[i];
+
+			GetDlgItemTextA(hDlg, Control.EditID, Buffer, sizeof(Buffer));
+
+			if (sscanf_s(Buffer, " %lf %c", &View3D.Rotation[i], &Trailing, (unsigned)sizeof(Trailing)) != 1 ||
+			    !_finite(View3D.Rotation[i]) ||
+			    View3D.Rotation[i] < Control.Minimum ||
+			    View3D.Rotation[i] > Control.Maximum)
+			    {
+			    MessageBoxA(hDlg, "Rotation angles must be between -180 and 180 degrees.", "3D Rotation and Lighting Control", MB_OK | MB_ICONEXCLAMATION);
+			    SetFocus(GetDlgItem(hDlg, Control.EditID));
+			    SendDlgItemMessage(hDlg, Control.EditID, EM_SETSEL, 0, -1);
+			    return TRUE;
+			    }
+			}
+
+		    /******************************************************
+			Validate all six lighting parameters.
+		    ******************************************************/
+
+		    if (!GetLightingDialogValues(hDlg, View3D.Lighting))
+			return TRUE;
+
+		    /******************************************************
+			Validate perspective.
+		    ******************************************************/
+
+		    GetDlgItemTextA(hDlg, IDC_PERSPECTIVE, Buffer, sizeof(Buffer));
+
+		    if (sscanf_s(Buffer, " %lf %c", &View3D.Perspective, &Trailing, (unsigned)sizeof(Trailing)) != 1 ||
+			!_finite(View3D.Perspective) ||
+			View3D.Perspective < 0.0 ||
+			View3D.Perspective > 100.0)
+			{
+			MessageBoxA(hDlg, "Perspective must be between 0 and 100.", "3D Rotation and Lighting Control", MB_OK | MB_ICONEXCLAMATION);
+			SetFocus(GetDlgItem(hDlg, IDC_PERSPECTIVE));
+			return TRUE;
+			}
+
+		    /******************************************************
+			Restore the complete subtype configuration if
+			Defaults was requested.
+		    ******************************************************/
+
+		    if (MengerDefaultsRequested)
+			LoadMengerParams();
+
+		    /******************************************************
+			All ten values are valid.
+
+			Commit the complete 3D viewing configuration.
+		    ******************************************************/
+
+		    gManp->Using3DandLighting = Different3DSettings(View3D, gManp->GetDefault3DSettings());
+		    gManp->View3D = View3D;
+
+		    ClearMengerPreviewGeometry();
+		    MengerPreview.ClosePreview();
+		    EndDialog(hDlg, IDOK);
+
+		    return TRUE;
+		    }
+
+		case IDCANCEL:
+		    {
+		    gManp->Using3DandLighting = false;
+		    ClearMengerPreviewGeometry();
+		    MengerPreview.ClosePreview();
+		    EndDialog(hDlg, IDCANCEL);
+		    return TRUE;
+		    }
+		}
+
+	    break;
+	    }
+	}
+
+    return FALSE;
+    }
+

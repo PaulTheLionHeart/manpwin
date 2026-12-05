@@ -150,9 +150,13 @@ extern	int	setup_Surface(void);			// count how many Surface fractals there are
 extern	int	setup_Knot(void);			// count how many Knot fractals there are
 extern	int	setup_Curve(void);			// count how many Curve fractals there are
 extern	int	setup_Rings(void);			// count how many Rings fractals there are
+extern	int	setup_Fuchsian(void);			// count how many Quasi Fuchsian fractals there are
+extern	int	setup_Menger(void);			// count how many Menger Sponge fractals there are
 extern	void	LoadTierazonParams(void);		// get params from Tierazon database 
 extern	void	LoadMandelDerivParams(void);		// get params from Mandelbrot Derivatives database 
 extern	void	LoadRingsParams(void);			// get params from Rings database 
+extern	void	LoadFuchsianParams(void);		// get params from Quasi Fuchsian database 
+extern	void	LoadMengerParams(void);			// get params from Menger Sponges database 
 extern	void	LoadSlopeDerivParams();			// get params from Slope database 
 extern	void	LoadSlopeFwdDiffParams();
 extern	int	EndSlope(void);				// end slope threads before exiting
@@ -186,6 +190,7 @@ extern	INT_PTR CALLBACK CellularDlg(HWND, UINT, WPARAM, LPARAM);
 extern	INT_PTR CALLBACK FibTypeDlg(HWND, UINT, WPARAM, LPARAM);
 extern	INT_PTR CALLBACK WalkDlg(HWND, UINT, WPARAM, LPARAM);
 extern	INT_PTR CALLBACK StereoPairDlg(HWND, UINT, WPARAM, LPARAM);
+extern	INT_PTR CALLBACK LightingControlDlg(HWND, UINT, WPARAM, LPARAM);
 extern	INT_PTR CALLBACK Param3D(HWND, UINT, WPARAM, LPARAM);
 extern	INT_PTR CALLBACK JuliaDlg(HWND, UINT, WPARAM, LPARAM);
 extern	INT_PTR CALLBACK InsideDlg(HWND, UINT, WPARAM, LPARAM);
@@ -208,6 +213,8 @@ extern	INT_PTR CALLBACK SelectSlopeFwdDiffDlg(HWND, UINT, WPARAM, LPARAM);
 extern	INT_PTR CALLBACK SelectMarcusDlg(HWND, UINT, WPARAM, LPARAM);
 extern	INT_PTR CALLBACK SelectMandelDerivDlg(HWND, UINT, WPARAM, LPARAM);
 extern	INT_PTR CALLBACK SelectRingsDlg(HWND, UINT, WPARAM, LPARAM);
+extern	INT_PTR CALLBACK SelectFuchsianDlg(HWND, UINT, WPARAM, LPARAM);
+extern	INT_PTR CALLBACK SelectMengerDlg(HWND, UINT, WPARAM, LPARAM);
 extern	INT_PTR CALLBACK SelectPertDlg(HWND, UINT, WPARAM, LPARAM);
 extern	INT_PTR CALLBACK ThreadingDlg(HWND, UINT, WPARAM, LPARAM);
 extern	INT_PTR CALLBACK SelectOscillatorDlg(HWND, UINT, WPARAM, LPARAM);
@@ -432,6 +439,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
 			EnableMenuItem((HMENU)(_int64)wParam, IDM_UPDATE_FRACTAL, MF_ENABLED);
 			EnableMenuItem((HMENU)(_int64)wParam, IDM_TOGGLEPERT, MF_ENABLED);
 			EnableMenuItem((HMENU)(_int64)wParam, IDM_FDOPTIONS, MF_ENABLED);
+			EnableMenuItem((HMENU)(_int64)wParam, IDM_LIGHTING_CONTROL, MF_ENABLED);
 			break;
 		    case 3:	   // Fractal Options menu
 			 EnableMenuItem ((HMENU)(_int64)wParam, IDM_3D, MF_ENABLED);
@@ -873,6 +881,7 @@ LRESULT CALLBACK PASCAL	MenuCommand (HWND hwnd, UINT message, WPARAM wParam, LPA
 	case IDM_TRANSFORMATION_ANIM:
 	case IDM_FOURIERANIM:
 	case IDM_PARAM_ANIM:
+	case IDM_3D_PARAM_ANIM:
 	case IDM_OSCILLATOR_ANIMATION:
 	case IDM_MORPHOSC:
 	    if (gManp->TrueCol.PalEditFlag)						// palette has changed
@@ -902,6 +911,14 @@ LRESULT CALLBACK PASCAL	MenuCommand (HWND hwnd, UINT message, WPARAM wParam, LPA
 			status = (int)DialogBox(hInst, "SLOPEParamAnimDlg", hwnd, ParamAnimDlg);
 		    else
 			status = (int)DialogBox(hInst, "ParamAnimDlg", hwnd, ParamAnimDlg);
+		    break;
+		case IDM_3D_PARAM_ANIM:
+		    if (!gManp->Supports3DTransformation())
+			{
+			MessageBox(hwnd, "This fractal does not support 3D parameter animation.", "ManpWIN", MB_ICONEXCLAMATION | MB_OK);
+			break;
+			}
+		    status = (int)DialogBoxParam(hInst, "ParamAnimDlg", hwnd, ParamAnimDlg, 1);
 		    break;
 		case IDM_MORPHOSC:
 		    if (gManp->type != OSCILLATORS && gManp->type != FRACTALMAPS && gManp->type != SPROTTMAPS/*&& type != SURFACES*/ && gManp->type != KNOTS && gManp->type != CURVES)
@@ -1291,6 +1308,7 @@ LRESULT CALLBACK PASCAL	MenuCommand (HWND hwnd, UINT message, WPARAM wParam, LPA
 	case IDM_TOGGLEPERT:
 	case IDM_FDOPTIONS:
 	case IDM_3D:
+	case IDM_LIGHTING_CONTROL:
 	case IDM_3DPARAM:
 	case IDM_STEREOPAIRSETUP:
 	case IDM_JULIA:
@@ -1328,237 +1346,255 @@ LRESULT CALLBACK PASCAL	MenuCommand (HWND hwnd, UINT message, WPARAM wParam, LPA
 		    gManp->time_to_reinit = TRUE;
 		    break;
 
-	    case IDM_SET_JULIA_SIZE:
-		DialogBox (hInst, "JuliaDlg", hwnd, JuliaDlg);
-		break;
-
-	    case IDM_JULIA:
-		gManp->juliaflag = !gManp->juliaflag;
-		HardStopNow(hwnd, "Julia");
-		gManp->ToggleJulia(hwnd, CursorLocShort);
-		break;
-
-	    case IDM_STEREO:
-		if (gManp->pairflag)
+		case IDM_LIGHTING_CONTROL:
 		    {
-		    gManp->pairflag = FALSE;
-		    gManp->calcmode = gManp->oldcalcmode;		// restore after stereo pair
-		    }
-		else
-		    {
-		    gManp->pairflag = 10;
-		    gManp->oldcalcmode = gManp->calcmode;
-		    gManp->_3dflag = FALSE;
-		    }
+		    if (gManp->type != MENGER)
+			{
+			MessageBox(hwnd, "3D Lighting Control is only available for Menger Sponge fractals.", "ManpWIN", MB_ICONEXCLAMATION | MB_OK);
+			break;
+			}
 
-		HardStopNow(hwnd, "Stereo");
-		gManp->time_to_reinit = TRUE;
-		break;
+		    const INT_PTR result = DialogBox(hInst, "LightingControlDlg", hwnd, LightingControlDlg);
 
-	    case IDM_REALTIMEINVJULIA:
-	    case IDM_REALTIMEJULIA:
-		{
-		BYTE RequestedMode = (LOWORD(wParam) == IDM_REALTIMEINVJULIA) ? RTJ_INVERSE_JULIA : RTJ_JULIA;
+		    if (result == -1)
+			MessageBox(hwnd, "Unable to open the 3D Lighting Control dialogue.", "ManpWIN", MB_ICONERROR | MB_OK);
+		    else if (result == IDOK)
+			gManp->time_to_reinit = TRUE;
 
-		if (RequestedMode == RTJ_INVERSE_JULIA && gManp->type != MANDELFP && gManp->type != POWER)
-		    {
-		    _snprintf_s(TempStr, MAX_PATH, _TRUNCATE,
-			"Fractal type %d (%s) cannot be configured for Real Time Inverse Julia!\nChange the fractal type to Mandelbrot or Power first",
-			gManp->type, fractalspecific[gManp->type].name);
-
-		    MessageBox(hwnd, TempStr, "ManpWIN", MB_ICONEXCLAMATION | MB_OK);
 		    break;
 		    }
 
-		// Selecting the active mode again toggles Real Time Julia off.
-		if (gManp->RealTimeJuliaFlag == RequestedMode)
+		case IDM_SET_JULIA_SIZE:
+		    DialogBox (hInst, "JuliaDlg", hwnd, JuliaDlg);
+		    break;
+
+		case IDM_JULIA:
+		    gManp->juliaflag = !gManp->juliaflag;
+		    HardStopNow(hwnd, "Julia");
+		    gManp->ToggleJulia(hwnd, CursorLocShort);
+		    break;
+
+		case IDM_STEREO:
+		    if (gManp->pairflag)
+			{
+			gManp->pairflag = FALSE;
+			gManp->calcmode = gManp->oldcalcmode;		// restore after stereo pair
+			}
+		    else
+			{
+			gManp->pairflag = 10;
+			gManp->oldcalcmode = gManp->calcmode;
+			gManp->_3dflag = FALSE;
+			}
+
+		    HardStopNow(hwnd, "Stereo");
+		    gManp->time_to_reinit = TRUE;
+		    break;
+
+		case IDM_REALTIMEINVJULIA:
+		case IDM_REALTIMEJULIA:
 		    {
-		    gManp->RealTimeJuliaFlag = RTJ_OFF;
-		    HardStopNow(hwnd, "RTJulia");
+		    BYTE RequestedMode = (LOWORD(wParam) == IDM_REALTIMEINVJULIA) ? RTJ_INVERSE_JULIA : RTJ_JULIA;
+
+		    if (RequestedMode == RTJ_INVERSE_JULIA && gManp->type != MANDELFP && gManp->type != POWER)
+			{
+			_snprintf_s(TempStr, MAX_PATH, _TRUNCATE,
+			    "Fractal type %d (%s) cannot be configured for Real Time Inverse Julia!\nChange the fractal type to Mandelbrot or Power first",
+			    gManp->type, fractalspecific[gManp->type].name);
+
+			MessageBox(hwnd, TempStr, "ManpWIN", MB_ICONEXCLAMATION | MB_OK);
+			break;
+			}
+
+		    // Selecting the active mode again toggles Real Time Julia off.
+		    if (gManp->RealTimeJuliaFlag == RequestedMode)
+			{
+			gManp->RealTimeJuliaFlag = RTJ_OFF;
+			HardStopNow(hwnd, "RTJulia");
+			gManp->time_to_restart = TRUE;
+			break;
+			}
+
+		    // Start the requested Real Time Julia mode, or switch modes.
+		    gManp->RealTimeJuliaFlag = RequestedMode;
+
+		    if (!gManp->juliaflag)		// doesn't make a lot of sense if we are in julia already
+			{
+			gManp->InitRTJulia(hwnd);
+			FindCursorRealPos(&CursorLocShort);
+
+			if (gManp->DrawJulia(hwnd, CursorLocShort) < 0)
+			    gManp->RealTimeJuliaFlag = RTJ_OFF;
+			}
+
+		    break;				// ensure that we don't splatter initial RT Julia set
+		    }
+
+		case IDM_STEREOPAIRSETUP:
+			if (DialogBox(hInst, "StereoPairDlg", hwnd, StereoPairDlg) == FALSE)
+			    return 0;
+			else
+			    gManp->time_to_reinit = TRUE;
+			break;
+
+		case IDM_HAILSTONE_TOGGLE_AXES:
+		    if (g_pOtherFunctions)
+			g_pOtherFunctions->ToggleShowAxes();
+		    break;
+
+		case IDM_HAILSTONE_TOGGLE_LABELS:
+		    if (g_pOtherFunctions)
+			g_pOtherFunctions->ToggleShowPointLabels();
+		    break;
+
+		case IDM_HAILSTONE_TOGGLE_DOTS:
+		    if (g_pOtherFunctions)
+			g_pOtherFunctions->ToggleShowDots();
+		    break;
+
+		case IDM_TOGGLE_DISPLAY_PALETTE:
+		    gManp->TrueCol.DisplayPaletteFlag = !gManp->TrueCol.DisplayPaletteFlag;
+		    DisplayPalette(hwnd, gManp->TrueCol.DisplayPaletteFlag);
+		    gManp->DisplayFractal(hwnd);
+		    return 0;								// don't break as we don't want to reinit
+
+    //	    case IDM_IMAGE_SIZE:
+    //		time_to_restart = TRUE;
+    //		break;
+
+		case IDM_REDO:
+		    gManp->LoadUndo(FALSE);
+		    HardStopNow(hwnd, "redo");
+		    gManp->time_to_zoom = TRUE;
 		    gManp->time_to_restart = TRUE;
 		    break;
-		    }
 
-		// Start the requested Real Time Julia mode, or switch modes.
-		gManp->RealTimeJuliaFlag = RequestedMode;
-
-		if (!gManp->juliaflag)		// doesn't make a lot of sense if we are in julia already
-		    {
-		    gManp->InitRTJulia(hwnd);
-		    FindCursorRealPos(&CursorLocShort);
-
-		    if (gManp->DrawJulia(hwnd, CursorLocShort) < 0)
-			gManp->RealTimeJuliaFlag = RTJ_OFF;
-		    }
-
-		break;				// ensure that we don't splatter initial RT Julia set
-		}
-
-	    case IDM_STEREOPAIRSETUP:
-		    if (DialogBox(hInst, "StereoPairDlg", hwnd, StereoPairDlg) == FALSE)
-			return 0;
-		    else
-			gManp->time_to_reinit = TRUE;
+		case IDM_UNDO:
+		    gManp->LoadUndo(TRUE);
+		    HardStopNow(hwnd, "undo");
+		    gManp->time_to_zoom = TRUE;
+		    gManp->time_to_restart = TRUE;
 		    break;
 
-	    case IDM_HAILSTONE_TOGGLE_AXES:
-		if (g_pOtherFunctions)
-		    g_pOtherFunctions->ToggleShowAxes();
-		break;
-
-	    case IDM_HAILSTONE_TOGGLE_LABELS:
-		if (g_pOtherFunctions)
-		    g_pOtherFunctions->ToggleShowPointLabels();
-		break;
-
-	    case IDM_HAILSTONE_TOGGLE_DOTS:
-		if (g_pOtherFunctions)
-		    g_pOtherFunctions->ToggleShowDots();
-		break;
-
-	    case IDM_TOGGLE_DISPLAY_PALETTE:
-		gManp->TrueCol.DisplayPaletteFlag = !gManp->TrueCol.DisplayPaletteFlag;
-		DisplayPalette(hwnd, gManp->TrueCol.DisplayPaletteFlag);
-		gManp->DisplayFractal(hwnd);
-		return 0;								// don't break as we don't want to reinit
-
-//	    case IDM_IMAGE_SIZE:
-//		time_to_restart = TRUE;
-//		break;
-
-	    case IDM_REDO:
-		gManp->LoadUndo(FALSE);
-		HardStopNow(hwnd, "redo");
-		gManp->time_to_zoom = TRUE;
-		gManp->time_to_restart = TRUE;
-		break;
-
-	    case IDM_UNDO:
-		gManp->LoadUndo(TRUE);
-		HardStopNow(hwnd, "undo");
-		gManp->time_to_zoom = TRUE;
-		gManp->time_to_restart = TRUE;
-		break;
-
-	    case IDM_UPDATE_FRACTAL:
-		{
-		BOOL result;
-		if (result = UpdateFractal(hwnd) ==  TRUE)
+		case IDM_UPDATE_FRACTAL:
 		    {
-		    HardStopNow(hwnd, "update fractal");
-		    gManp->time_to_reinit = TRUE;
+		    BOOL result;
+		    if (result = UpdateFractal(hwnd) ==  TRUE)
+			{
+			HardStopNow(hwnd, "update fractal");
+			gManp->time_to_reinit = TRUE;
+			}
+		    break;
 		    }
-		break;
-		}
 
-	    case IDC_FRACTYPE:
-		{
-		struct	UNDO	RestoreFract;
+		case IDC_FRACTYPE:
+		    {
+		    struct	UNDO	RestoreFract;
 
-		gManp->BigNumFlag = FALSE;
-//		Dib.ClearDib(0L);
-		if (InitNewFractal(hwnd) == FALSE)
-		    {
-//		    Redo(&RestoreFract);
-		    return 0;
+		    gManp->BigNumFlag = FALSE;
+    //		Dib.ClearDib(0L);
+		    if (InitNewFractal(hwnd) == FALSE)
+			{
+    //		    Redo(&RestoreFract);
+			return 0;
+			}
+		    else
+			{
+			gManp->Undo(&RestoreFract);
+			HardStopNow(hwnd, "fractal type changed");
+			gManp->time_to_reinit = TRUE;
+			gManp->calcfracinit();
+			}
+		    break;
 		    }
-		else
-		    {
-		    gManp->Undo(&RestoreFract);
-		    HardStopNow(hwnd, "fractal type changed");
-		    gManp->time_to_reinit = TRUE;
-		    gManp->calcfracinit();
-		    }
-		break;
-		}
 
-	    case IDM_TOGGLEPERT:
-		{
-		WORD    OldType = gManp->type;
-		int	OldSubtype = gManp->subtype;
-		if (TogglePerturbation(&gManp->type, &gManp->subtype) < 0)
+		case IDM_TOGGLEPERT:
 		    {
-		    gManp->type = OldType;
-		    gManp->subtype = OldSubtype;
-		    MessageBox(hwnd, "There is no equivelent method to toggle into", "Perturbation", MB_ICONEXCLAMATION | MB_OK);
+		    WORD    OldType = gManp->type;
+		    int	OldSubtype = gManp->subtype;
+		    if (TogglePerturbation(&gManp->type, &gManp->subtype) < 0)
+			{
+			gManp->type = OldType;
+			gManp->subtype = OldSubtype;
+			MessageBox(hwnd, "There is no equivelent method to toggle into", "Perturbation", MB_ICONEXCLAMATION | MB_OK);
+			}
+		    else
+			{
+			gManp->time_to_reinit = TRUE;
+			HardStopNow(hwnd, "toggle perturbation");
+			}
+		    break;
 		    }
-		else
+		case IDM_FRACOPTIONS:
 		    {
-		    gManp->time_to_reinit = TRUE;
-		    HardStopNow(hwnd, "toggle perturbation");
-		    }
-		break;
-		}
-	    case IDM_FRACOPTIONS:
-		{
 
 #ifdef TESTFWDDIFF
-		if (DialogBox(hInst, "FractalTestDlg", hwnd, FractalTestDlg) == FALSE)
+		    if (DialogBox(hInst, "FractalTestDlg", hwnd, FractalTestDlg) == FALSE)
 #else
-		if (DialogBox(hInst, "FractalDlg", hwnd, FractalDlg) == FALSE)
+		    if (DialogBox(hInst, "FractalDlg", hwnd, FractalDlg) == FALSE)
 #endif // TESTFWDDIFF
 
-		    return 0;
-		else
-		    {
-		    if (gManp->OutsideMethod == TIERAZONFILTERS)
-			if (DialogBox (hInst, "SelectTierazonDlg", hwnd, SelectFilterDlg) == FALSE)
-			    return 0;
-		    if (gManp->OutsideMethod == TIERAZONCOLOURS)
-			if (DialogBox (hInst, "SelectTierazonDlg", hwnd, SelectColourDlg) == FALSE)
-			    return 0;
-		    gManp->TrueCol.FillPalette(REPEAT, gManp->TrueCol.PalettePtr, gManp->threshold);
-		    HardStopNow(hwnd, "Fractal options changed");
-		    gManp->time_to_reinit = TRUE;
+			return 0;
+		    else
+			{
+			if (gManp->OutsideMethod == TIERAZONFILTERS)
+			    if (DialogBox (hInst, "SelectTierazonDlg", hwnd, SelectFilterDlg) == FALSE)
+				return 0;
+			if (gManp->OutsideMethod == TIERAZONCOLOURS)
+			    if (DialogBox (hInst, "SelectTierazonDlg", hwnd, SelectColourDlg) == FALSE)
+				return 0;
+			gManp->TrueCol.FillPalette(REPEAT, gManp->TrueCol.PalettePtr, gManp->threshold);
+			HardStopNow(hwnd, "Fractal options changed");
+			gManp->time_to_reinit = TRUE;
+			}
+		    break;
 		    }
-		break;
+
+		case IDM_FRACTTRANSFORMS:
+		    {
+		    // Open the transformation dialog in normal mode with all controls enabled.
+		    if (DialogBoxParam(hInst, "TransformationDlg", hwnd, TransformationDlg, TRANSFORMDLG_NORMAL) == FALSE)
+			return 0;
+		    else
+			{
+			gManp->TrueCol.FillPalette(REPEAT, gManp->TrueCol.PalettePtr, gManp->threshold);
+			HardStopNow(hwnd, "Fractal transformations changed");
+			gManp->time_to_reinit = TRUE;
+			}
+		    break;
+		    }
+
+		case IDM_FDOPTIONS:
+		    if (DialogBox (hInst, "SelectFDOptionDlg", hwnd, SelectFDOptionDlg) == FALSE)
+			return 0;
+		    else
+			{
+			HardStopNow(hwnd, "FD Filter options change");
+			gManp->time_to_reinit = TRUE;
+			}
+		    break;
+
+		case IDM_FRACTALCOORDS:
+		    if (DialogBox (hInst, "CoordDlg", hwnd, CoordDlg) == FALSE)
+			return 0;
+		    else
+			{
+			HardStopNow(hwnd, "Fractal co-ordinate change change");
+			gManp->time_to_reinit = TRUE;
+			}
+		    break;
+		case IDM_IMAGE_SIZE:
+		    if (DialogBox (hInst, "ImageSizeDlg", hwnd, ImageSizeDlg) == FALSE)
+			return 0;
+		    else
+			{
+			gManp->time_to_reinit = TRUE;
+			HardStopNow(hwnd, "image size change");
+//			ClosePtrs();				// ready for next screen
+			mainview(hwnd, FALSE);			// all screen specific stuff
+			}
+		    break;
 		}
-
-	    case IDM_FRACTTRANSFORMS:
-		{
-		// Open the transformation dialog in normal mode with all controls enabled.
-		if (DialogBoxParam(hInst, "TransformationDlg", hwnd, TransformationDlg, TRANSFORMDLG_NORMAL) == FALSE)
-		    return 0;
-		else
-		    {
-		    gManp->TrueCol.FillPalette(REPEAT, gManp->TrueCol.PalettePtr, gManp->threshold);
-		    HardStopNow(hwnd, "Fractal transformations changed");
-		    gManp->time_to_reinit = TRUE;
-		    }
-		break;
-		}
-
-	    case IDM_FDOPTIONS:
-		if (DialogBox (hInst, "SelectFDOptionDlg", hwnd, SelectFDOptionDlg) == FALSE)
-		    return 0;
-		else
-		    {
-		    HardStopNow(hwnd, "FD Filter options change");
-		    gManp->time_to_reinit = TRUE;
-		    }
-		break;
-
-	    case IDM_FRACTALCOORDS:
-		if (DialogBox (hInst, "CoordDlg", hwnd, CoordDlg) == FALSE)
-		    return 0;
-		else
-		    {
-		    HardStopNow(hwnd, "Fractal co-ordinate change change");
-		    gManp->time_to_reinit = TRUE;
-		    }
-		break;
-	    case IDM_IMAGE_SIZE:
-		if (DialogBox (hInst, "ImageSizeDlg", hwnd, ImageSizeDlg) == FALSE)
-		    return 0;
-		else
-		    {
-		    gManp->time_to_reinit = TRUE;
-		    HardStopNow(hwnd, "image size change");
-//		    ClosePtrs();				// ready for next screen
-		    mainview(hwnd, FALSE);			// all screen specific stuff
-		    }
-		break;
-	    }
 	return 0;
 	}
     return 0;
@@ -1813,6 +1849,42 @@ BOOL	InitNewFractal(HWND hwnd)
 		    gManp->time_to_restart = TRUE;
 		    gManp->time_to_load = FALSE;
 		    LoadRingsParams();				// get parameters  and other subtype specific stuff from Mandelbrot Derivatives database 
+		    gManp->RebuildFractalMetadata(gManp->type, gManp->subtype);		// load all the metadata for parameters
+		    if (DialogBox(hInst, fractalspecific[gManp->type].DialogueName, hwnd, fractalspecific[gManp->type].DialogueType) == FALSE)
+			return FALSE;
+		    }
+		break;
+
+	    case QUASIFUCHSIAN:					// Paul Bourke Quasi-Fuchsian Fractals
+		gManp->type = QUASIFUCHSIAN;
+		setup_Fuchsian();				// count number of Rings in database
+		if (DialogBox(hInst, "SelectTierazonDlg", hwnd, SelectFuchsianDlg) == FALSE)
+		    return FALSE;
+		else
+		    {
+		    gManp->InitFract(gManp->type);
+		    gManp->time_to_reinit = FALSE;
+		    gManp->time_to_restart = TRUE;
+		    gManp->time_to_load = FALSE;
+		    LoadFuchsianParams();			// get parameters  and other subtype specific stuff from Mandelbrot Derivatives database 
+		    gManp->RebuildFractalMetadata(gManp->type, gManp->subtype);		// load all the metadata for parameters
+		    if (DialogBox(hInst, fractalspecific[gManp->type].DialogueName, hwnd, fractalspecific[gManp->type].DialogueType) == FALSE)
+			return FALSE;
+		    }
+		break;
+
+	    case MENGER:					// Menger Sponges
+		gManp->type = MENGER;
+		setup_Menger();					// count number of Rings in database
+		if (DialogBox(hInst, "SelectTierazonDlg", hwnd, SelectMengerDlg) == FALSE)
+		    return FALSE;
+		else
+		    {
+		    gManp->InitFract(gManp->type);
+		    gManp->time_to_reinit = FALSE;
+		    gManp->time_to_restart = TRUE;
+		    gManp->time_to_load = FALSE;
+		    LoadMengerParams();				// get parameters  and other subtype specific stuff from Mandelbrot Derivatives database 
 		    gManp->RebuildFractalMetadata(gManp->type, gManp->subtype);		// load all the metadata for parameters
 		    if (DialogBox(hInst, fractalspecific[gManp->type].DialogueName, hwnd, fractalspecific[gManp->type].DialogueType) == FALSE)
 			return FALSE;
@@ -2498,6 +2570,7 @@ static const char* PertSlopePlotModeName(PlotMode mode)
     else
 	_snprintf_s(FractalType, FRACTALTYPELENGTH, _TRUNCATE, "Fractal: %s, Subtype = %d", gManp->GetFractalName(), gManp->subtype);
 
+    // some fractals use more than the standard NUMPARAM params
     SAFE_SPRINTF(ParamStr, "Params: ");
     int	NumParam;
     switch (gManp->type)
@@ -2647,6 +2720,19 @@ static const char* PertSlopePlotModeName(PlotMode mode)
 	{
 	_snprintf_s(ColourData, SHORTFIELDLENGTH, _TRUNCATE, "\r\nColour Speed for Smoothing=%lf, ", gManp->ColourSpeed);
 	sb.append("%s", ColourData);
+	}
+
+    if (gManp->Using3DandLighting)        // Display the complete 3D viewing configuration
+	{
+	sb.append("\r\n3D Rotation (X, Y, Z): %g, %g, %g degrees", gManp->View3D.Rotation[0], gManp->View3D.Rotation[1], gManp->View3D.Rotation[2]);
+	sb.append("\r\nMain Light: Azimuth = %g, Elevation = %g degrees", gManp->View3D.Lighting[0], gManp->View3D.Lighting[1]);
+	sb.append("\r\nLight Intensity: Ambient = %g%%, Diffuse = %g%%", gManp->View3D.Lighting[2], gManp->View3D.Lighting[3]);
+	sb.append("\r\nFill Light: Azimuth = %g degrees, Intensity = %g%%", gManp->View3D.Lighting[4], gManp->View3D.Lighting[5]);
+
+	if (gManp->View3D.Perspective == 0.0)
+	    sb.append("\r\nPerspective: Orthographic");
+	else
+	    sb.append("\r\nPerspective: %g", gManp->View3D.Perspective);
 	}
 
     switch (message)

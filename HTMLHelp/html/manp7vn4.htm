@@ -148,6 +148,7 @@ to control specialised behaviour.
 <tr><td><code class="token">-!</code></td><td>Independent potential colouring</td></tr>
 <tr><td><code class="token">-$</code></td><td>Distance estimation</td></tr>
 <tr><td><code class="token">-2</code></td><td>3D oscillator rotation</td></tr>
+<tr><td><code class="token">-4</code></td><td>3D rotation, lighting and perspective</td></tr>
 <tr><td><code class="token">-D</code></td><td>Filter method</td></tr>
 <tr><td><code class="token">-F</code></td><td>Fractal type</td></tr>
 
@@ -177,6 +178,40 @@ and remain for compatibility with existing parameter files.
 The <code class="token">-X</code> token stores the current fractal transformation.
 Supported transformation types include standard transformations, Affine,
 M&ouml;bius, Joukowski, and Twist.
+</p>
+
+<h3>3D Rotation, Lighting and Perspective</h3>
+
+<p>
+The <code class="token">-4</code> token stores the 3D viewing settings for
+supported fractals, including Menger Sponges and Recursive 3D Constructions.
+These settings are separate from the ordinary fractal parameters stored by
+<code class="token">-W</code>.
+</p>
+
+<p>The ten viewing values comprise:</p>
+
+<ul>
+<li>X, Y and Z rotation angles (degrees).</li>
+<li>Main light azimuth and elevation (degrees).</li>
+<li>Ambient and diffuse light intensities.</li>
+<li>Fill light azimuth (degrees) and intensity.</li>
+<li>Perspective.</li>
+</ul>
+
+<p>
+Use Shift+3 to adjust these settings in the 3D Rotation and Lighting Control
+dialogue, then save a parameter file to preserve the selected view.
+Recursion depth, construction parameters and colour mode remain in the
+ordinary fractal parameter list. The preview depth is independent of the
+final rendering depth.
+</p>
+
+<p>
+The existing <code class="token">-2</code> and <code class="token">-3</code>
+tokens retain their original purposes. For details of the new viewing
+controls, see <a href="manpmeng.htm">Menger Sponges and Recursive 3D
+Constructions</a>.
 </p>
 
 <p>
@@ -339,7 +374,7 @@ not modified directly by users.
 </p>
 
 <footer>
-ManpWIN Help &copy; October 2026
+ManpWIN Help &copy; December 2026
 </footer>
 
 </body>

@@ -2079,4 +2079,106 @@
     <param name="Name" value="DivideBrot5">
     <param name="Local" value="html\manp7fra.htm">
 </OBJECT>
+<LI> <OBJECT type="text/sitemap">
+    <param name="Name" value="Quasi-Fuchsian Fractals">
+    <param name="Local" value="html\manpqf01.htm">
+    </OBJECT>
+<LI> <OBJECT type="text/sitemap">
+    <param name="Name" value="Kleinian Fractals">
+    <param name="Local" value="html\manpqf01.htm">
+</OBJECT>
+<LI> <OBJECT type="text/sitemap">
+    <param name="Name" value="Apollonian Fractals">
+    <param name="Local" value="html\manpqf01.htm">
+    </OBJECT>
+
+<LI> <OBJECT type="text/sitemap">
+    <param name="Name" value="3D Parameter Animation (Ctrl+3)">
+    <param name="Local" value="html\manp7w1d.htm">
+</OBJECT>
+
+<LI> <OBJECT type="text/sitemap">
+    <param name="Name" value="3D Rotation and Lighting Control (Shift+3)">
+    <param name="Local" value="html\manpmeng.htm">
+</OBJECT>
+
+<LI> <OBJECT type="text/sitemap">
+    <param name="Name" value="3D Preview">
+    <param name="Local" value="html\manpmeng.htm">
+</OBJECT>
+
+<LI> <OBJECT type="text/sitemap">
+    <param name="Name" value="3D Viewing Parameters">
+    <param name="Local" value="html\manp7vn4.htm">
+</OBJECT>
+
+<LI> <OBJECT type="text/sitemap">
+    <param name="Name" value="Doyle Spirals">
+    <param name="Local" value="html\manpdoyl.htm">
+</OBJECT>
+
+<LI> <OBJECT type="text/sitemap">
+    <param name="Name" value="Doyle Spiral Rendering Modes">
+    <param name="Local" value="html\manpdoyl.htm">
+</OBJECT>
+
+<LI> <OBJECT type="text/sitemap">
+    <param name="Name" value="Soap Bubbles">
+    <param name="Local" value="html\manpdoyl.htm">
+</OBJECT>
+
+<LI> <OBJECT type="text/sitemap">
+    <param name="Name" value="Menger Sponges">
+    <param name="Local" value="html\manpmeng.htm">
+</OBJECT>
+
+<LI> <OBJECT type="text/sitemap">
+    <param name="Name" value="Recursive 3D Constructions">
+    <param name="Local" value="html\manpmeng.htm">
+</OBJECT>
+
+<LI> <OBJECT type="text/sitemap">
+    <param name="Name" value="Generalised Recursive Construction">
+    <param name="Local" value="html\manpmeng.htm">
+</OBJECT>
+
+<LI> <OBJECT type="text/sitemap">
+    <param name="Name" value="Rotated Recursive Construction">
+    <param name="Local" value="html\manpmeng.htm">
+</OBJECT>
+
+<LI> <OBJECT type="text/sitemap">
+    <param name="Name" value="Curved Spiral Construction">
+    <param name="Local" value="html\manpmeng.htm">
+</OBJECT>
+
+<LI> <OBJECT type="text/sitemap">
+    <param name="Name" value="Construction Colour Modes">
+    <param name="Local" value="html\manpmeng.htm">
+</OBJECT>
+
+<LI> <OBJECT type="text/sitemap">
+    <param name="Name" value="Interactive Mouse Rotation">
+    <param name="Local" value="html\manpmeng.htm">
+</OBJECT>
+
+<LI> <OBJECT type="text/sitemap">
+    <param name="Name" value="Preview Depth">
+    <param name="Local" value="html\manpmeng.htm">
+</OBJECT>
+
+<LI> <OBJECT type="text/sitemap">
+    <param name="Name" value="Perspective">
+    <param name="Local" value="html\manpmeng.htm">
+</OBJECT>
+
+<LI> <OBJECT type="text/sitemap">
+    <param name="Name" value="Lighting">
+    <param name="Local" value="html\manpmeng.htm">
+</OBJECT>
+
+<LI> <OBJECT type="text/sitemap">
+    <param name="Name" value="Recursion Depth Animation">
+    <param name="Local" value="html\manp7w1d.htm">
+</OBJECT>
 </UL>

@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Menger Sponges and Recursive 3D Constructions</title>
+<style>
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background-color: #000;
+    color: #ddd;
+    margin: 20px;
+    max-width: 1000px;
+    line-height: 1.6;
+}
+h1 { color: #ffd700; margin-bottom: 10px; font-size: 32px; }
+h2 { color: #4fd1ff; margin-top: 25px; }
+h3 { color: #88ff66; }
+h4 { color: #99ddff; font-weight: normal; }
+a { color: #66ccff; text-decoration: underline; }
+a:hover { color: #00ffff; }
+ul, ol { margin-left: 40px; }
+code { color: #f0d996; }
+table { border-collapse: collapse; width: 100%; margin: 12px 0 20px; }
+th, td { border: 1px solid #444; padding: 8px 12px; text-align: left; vertical-align: top; }
+th { color: #ffd700; background: #181818; }
+hr { border: none; border-top: 1px solid #444; margin-top: 30px; margin-bottom: 10px; width: 100%; }
+footer { text-align: center; font-size: 8pt; color: #666; }
+</style>
+</head><body>
+<h1>Menger Sponges and Recursive 3D Constructions</h1>
+<p>The Menger Sponge family includes 27 three-dimensional constructions, from the classical cube sponge to polyhedral, crystal, spherical and spiral forms. Recursive geometry generation and Z-buffer hidden-surface removal allow solid objects to be viewed from different angles.</p>
+<h2>Examples</h2>
+<table style="table-layout:fixed;">
+<tr><td style="text-align:center; padding:4px;"><img src="../images/Menger1.png" alt="Classic Menger Sponge" width="100%"><br>Classic Menger Sponge</td><td style="text-align:center; padding:4px;"><img src="../images/Menger2.png" alt="Tetrahedral Octahedral Sphere Sponge" width="100%"><br>Tetrahedral Octahedral Sphere Sponge</td></tr>
+<tr><td style="text-align:center; padding:4px;"><img src="../images/Menger3.png" alt="Generalised Recursive Construction" width="100%"><br>Generalised Recursive Construction</td><td style="text-align:center; padding:4px;"><img src="../images/Menger4.png" alt="Curved Spiral Construction" width="100%"><br>Curved Spiral Construction</td></tr>
+<tr><td style="text-align:center; padding:4px;"><img src="../images/Menger5.png" alt="Rotated Recursive Construction" width="100%"><br>Rotated Recursive Construction</td><td style="text-align:center; padding:4px;"><img src="../images/Menger6.png" alt="Jerusalem Cube (Jerusalem Cross)" width="100%"><br>Jerusalem Cube (Jerusalem Cross)</td></tr>
+</table>
+<h2>Subtypes</h2>
+<table><tr><th>Subtype</th><th>Construction</th><th>Depth shown in dialogue</th></tr>
+<tr><td>0</td><td>Menger Sponge</td><td>1-6</td></tr>
+<tr><td>1</td><td>Vicsek 3D Cross</td><td>1-6</td></tr>
+<tr><td>2</td><td>Vicsek 3D Corner Cross</td><td>1-6</td></tr>
+<tr><td>3</td><td>3D Cantor Dust</td><td>1-6</td></tr>
+<tr><td>4</td><td>Square-based Sierpinski Pyramid</td><td>1-6</td></tr>
+<tr><td>5</td><td>Sierpinski Tetrahedron</td><td>1-6</td></tr>
+<tr><td>6</td><td>Sierpinski Octahedron</td><td>0-6</td></tr>
+<tr><td>7</td><td>Sierpinski Icosahedron</td><td>0-5</td></tr>
+<tr><td>8</td><td>Sierpinski Dodecahedron</td><td>0-5</td></tr>
+<tr><td>9</td><td>Crossed Menger - Triangular Prism</td><td>0-7</td></tr>
+<tr><td>10</td><td>Mosely Snowflake</td><td>0-6</td></tr>
+<tr><td>11</td><td>Jerusalem Cube</td><td>0-5</td></tr>
+<tr><td>12</td><td>3D Edge Sponge</td><td>0-6</td></tr>
+<tr><td>13</td><td>Galena Crystal</td><td>0-7</td></tr>
+<tr><td>14</td><td>Galena Edge Crystal</td><td>0-7</td></tr>
+<tr><td>15</td><td>Spherical Tetrahedron</td><td>0-7</td></tr>
+<tr><td>16</td><td>Spherical Octahedral Sponge</td><td>0-7</td></tr>
+<tr><td>17</td><td>Tetrahedral Octahedral Sphere Sponge</td><td>0-7</td></tr>
+<tr><td>18</td><td>Combined Spheres and Cubes Octahedron</td><td>0-7</td></tr>
+<tr><td>19</td><td>Iterated Tetrahedral Sphere Construction</td><td>0-7</td></tr>
+<tr><td>20</td><td>Iterated Tetrahedral Cube and Sphere Construction</td><td>0-7</td></tr>
+<tr><td>21</td><td>Recursive Cubic Cross Construction</td><td>0-8</td></tr>
+<tr><td>22</td><td>Recursive Open-Centre Cubic</td><td>0-6</td></tr>
+<tr><td>23</td><td>Bourke Recursive Cubic Construction</td><td>0-7</td></tr>
+<tr><td>24</td><td>Generalised Recursive Construction</td><td>0-7</td></tr>
+<tr><td>25</td><td>Rotated Recursive Construction</td><td>0-7</td></tr>
+<tr><td>26</td><td>Curved Spiral Construction</td><td>0-7</td></tr>
+</table>
+<p>Start with the default parameters or a low recursion depth. Higher depths can greatly increase the number of primitives and rendering time. The renderer may impose a lower effective depth or a primitive-count limit.</p>
+<h2>Colour Modes</h2>
+
+<p>Mode 0 uses the selected colours as indices into the current palette.
+Modes 1-4 use the twelve-colour construction palette.
+Their meaning depends on the construction:</p>
+
+<table>
+<tr><th>Subtypes</th><th>1</th><th>2</th><th>3</th><th>4</th></tr>
+<tr><td>0-12</td><td>Original construction colours</td><td>Final child direction</td><td>First branch</td><td>Second branch</td></tr>
+<tr><td>13-17, 19</td><td>Original depth colours</td><td>Child direction</td><td>Root branch</td><td>Level from root</td></tr>
+<tr><td>18, 20-22, 24</td><td>Scale level</td><td>Child direction</td><td>Root branch</td><td>Construction stage</td></tr>
+<tr><td>23</td><td>Scale level</td><td>Child direction</td><td>Root branch</td><td>Second surrounding branch</td></tr>
+<tr><td>25-26</td><td>Spiral arm</td><td>Cube face</td><td>Spiral step</td><td>Combined face and arm</td></tr>
+</table>
+<p>Where a second branch does not exist, the first is used. Some modes may look identical at shallow depths, or use only a few colours. In particular, construction-stage colouring of terminal-only objects can give a single colour.</p>
+
+<h2>Viewing and Animation</h2>
+
+<p>Press Shift+3 to open the 3D Rotation and Lighting Control
+dialogue. This provides an interactive preview of the current
+construction, allowing rotation, lighting and perspective
+to be adjusted before rendering the full fractal.</p>
+
+<p align="center">
+    <img src="../images/MengerPreview.png"
+         alt="3D Rotation and Lighting Control">
+</p>
+
+<p align="center">
+    3D Rotation and Lighting Control with interactive preview
+</p>
+
+<h3>Interactive Mouse Rotation</h3>
+
+<p>Position the mouse pointer within the preview window,
+hold down the appropriate mouse button and drag:</p>
+
+<ul>
+    <li>Left button, horizontal movement: rotate about the Y-axis.</li>
+    <li>Left button, vertical movement: rotate about the X-axis.</li>
+    <li>Right button, horizontal movement: rotate about the Z-axis.</li>
+</ul>
+
+<p>Horizontal and vertical movement with the left button
+may be combined to rotate the construction freely.
+The rotation values and scrollbars are automatically
+updated as the object is rotated.</p>
+
+<p>Rotation angles may also be entered directly or
+adjusted using the scrollbars.</p>
+
+<h3>Preview Depth</h3>
+
+<p>The preview initially uses a recursion depth of 2
+to maintain responsive interaction. Enter a different
+depth and select Change Depth to display more or less
+detail. This changes only the preview depth and not
+the recursion depth of the final image.</p>
+
+<h3>Lighting Controls</h3>
+
+<ul>
+    <li>Main Light Azimuth: horizontal direction of the main light.</li>
+    <li>Main Light Elevation: vertical angle of the main light.</li>
+    <li>Ambient Intensity: general illumination of all surfaces.</li>
+    <li>Diffuse Intensity: strength of the directional main light.</li>
+    <li>Fill Light Azimuth: horizontal direction of the secondary light.</li>
+    <li>Fill Light Intensity: strength of the secondary light.
+        Set to zero to disable the fill light.</li>
+</ul>
+
+<p>The fill light is particularly useful for revealing
+geometric detail on surfaces facing away from the main light.</p>
+
+<h3>Perspective</h3>
+
+<p>A perspective value of zero produces an orthographic
+projection. Increasing the perspective control introduces
+depth-dependent changes in the apparent size of objects,
+enhancing the three-dimensional appearance.</p>
+
+<p>Use Restore Defaults to restore the default viewing
+settings. Select OK to accept the changes or Cancel
+to discard them.</p>
+
+<p>Rotation, lighting and perspective are stored separately
+from the fractal parameters and saved in ManpWIN
+parameter files.</p>
+
+<h3>Animation</h3>
+
+<p>Press P for ordinary parameter animation or Ctrl+3
+for 3D parameter animation. Rotation, lighting,
+perspective and recursion depth can all be animated.</p>
+
+<p>See <a href="manp7w1d.htm">Animation Menu</a>
+for further details.</p>
+<h2>Generalised Recursive Construction (Subtype 24)</h2>
+<table><tr><th>Parameter</th><th>Default</th><th>Meaning</th></tr>
+<tr><td>Recursion Depth (0-7)</td><td>5</td><td>Number of recursive construction stages.</td></tr>
+<tr><td>Face Colour</td><td>28</td><td>Palette index for ordinary colouring.</td></tr>
+<tr><td>Central Object Type (0-8)</td><td>1</td><td>Central primitive; 0 omits it.</td></tr>
+<tr><td>Child Object Type (1-8)</td><td>1</td><td>Primitive used for surrounding copies.</td></tr>
+<tr><td>Child Arrangement (0-12)</td><td>0</td><td>Distribution of surrounding copies (see below).</td></tr>
+<tr><td>Child Scale</td><td>0.5</td><td>Relative size of surrounding copies.</td></tr>
+<tr><td>Reduction Factor (-ve=Fixed DD)</td><td>1.5</td><td>Overall reduction factor; negative selects fixed relative DD spacing. Use magnitude at least 1.</td></tr>
+<tr><td>Child Spacing (DD)</td><td>1.3</td><td>Spacing multiplier for surrounding copies.</td></tr>
+<tr><td>Central Object Rule (0-2)</td><td>2</td><td>0 = omit; 1 = solid primitive; 2 = recursive central copy.</td></tr>
+<tr><td>Colour Mode (0-4)</td><td>0</td><td>Select the colour mode.</td></tr>
+</table>
+<h3>Primitive types</h3>
+<p>0 = None (central object only); 1 = Cube; 2 = Sphere; 3 = Tetrahedron; 4 = Octahedron; 5 = Icosahedron; 6 = Dodecahedron; 7 = Square-based pyramid; 8 = Triangular prism.</p>
+<h3>Child arrangements</h3>
+<table><tr><th>Value</th><th>Arrangement</th></tr>
+<tr><td>0</td><td>Six cube faces</td></tr>
+<tr><td>1</td><td>Eight cube corners</td></tr>
+<tr><td>2</td><td>Twelve cube edges</td></tr>
+<tr><td>3</td><td>Menger arrangement (20)</td></tr>
+<tr><td>4</td><td>All cube directions (26)</td></tr>
+<tr><td>5</td><td>Tetrahedral directions (4)</td></tr>
+<tr><td>6</td><td>Polyhedron vertices</td></tr>
+<tr><td>7</td><td>Polyhedron face centres</td></tr>
+<tr><td>8</td><td>Polyhedron edge centres</td></tr>
+<tr><td>9</td><td>Vertices and faces</td></tr>
+<tr><td>10</td><td>Vertices and edges</td></tr>
+<tr><td>11</td><td>Faces and edges</td></tr>
+<tr><td>12</td><td>Vertices, faces and edges</td></tr>
+</table>
+<p>With recursive central copies, positive reduction factors can change the relative placement of larger components as the depth changes. Negative factors keep the DD multiplier fixed (apart from the special final-stage scaling). Adjust spacing and child scale together to explore open or overlapping constructions.</p>
+<h2>Rotated Recursive Construction (Subtype 25)</h2>
+<p>Spiral arms are arranged on six faces of a cube. Each successive object is rotated around the face centre and scaled according to Size Reduction.</p>
+<table><tr><th>Parameter</th><th>Default</th><th>Meaning</th></tr>
+<tr><td>Spiral Depth (0-7)</td><td>5</td><td>Controls the number of spiral steps (8 times depth plus 1).</td></tr>
+<tr><td>Face Colour</td><td>28</td><td>Palette index in mode 0.</td></tr>
+<tr><td>Rotation Angle (degrees)</td><td>12</td><td>Angular advance per step; sign reverses winding.</td></tr>
+<tr><td>Size Reduction (0-1)</td><td>0.93</td><td>Radius multiplier per step (greater than 0, up to 1).</td></tr>
+<tr><td>Object Scale</td><td>0.23</td><td>Primitive size relative to spiral radius.</td></tr>
+<tr><td>Initial Spiral Radius</td><td>1.75</td><td>Starting spiral radius.</td></tr>
+<tr><td>Cube Half Extent</td><td>2</td><td>Distance of each spiral face from the origin.</td></tr>
+<tr><td>Spiral Arms (1-12)</td><td>4</td><td>Number of arms on each face.</td></tr>
+<tr><td>Object Type (1-8)</td><td>1</td><td>Primitive type (see Primitive types above).</td></tr>
+<tr><td>Colour Mode (0-4)</td><td>1</td><td>Select the colour mode.</td></tr>
+</table>
+<h2>Curved Spiral Construction (Subtype 26)</h2>
+<p>Four arms per face form spirals on adjustable curved surfaces. Optional rectangular connecting rods and individual primitive rotation produce a wide variety of structures.</p>
+<table><tr><th>Parameter</th><th>Default</th><th>Meaning</th></tr>
+<tr><td>Spiral Depth (0-7)</td><td>5</td><td>Controls the number of spiral steps (8 times depth plus 1).</td></tr>
+<tr><td>Face Colour</td><td>28</td><td>Palette index in mode 0.</td></tr>
+<tr><td>Rotation Angle (degrees)</td><td>12</td><td>Angular advance per step; sign reverses winding.</td></tr>
+<tr><td>Size Reduction (0-1)</td><td>0.93</td><td>Radius multiplier per step (greater than 0, up to 1).</td></tr>
+<tr><td>Object Scale</td><td>0.23</td><td>Primitive size relative to spiral radius.</td></tr>
+<tr><td>Object Type (1-8)</td><td>1</td><td>Primitive type (see Primitive types above).</td></tr>
+<tr><td>Primitive Rotation (degrees)</td><td>0</td><td>Additional primitive rotation per step.</td></tr>
+<tr><td>Rod Thickness (0=Off, +Along, -Across)</td><td>0</td><td>0 = none; positive connects successive objects along an arm; negative connects across arms near a quarter turn. Magnitude controls rod width.</td></tr>
+<tr><td>Surface Curvature</td><td>0</td><td>0 = planar faces; positive bows towards the outside, negative towards the inside.</td></tr>
+<tr><td>Colour Mode (0-4)</td><td>1</td><td>Select the colour mode.</td></tr>
+</table>
+<p>Across-arm rods require enough steps to span approximately 90 degrees of spiral rotation. If the angle is zero or too small for the available steps, no across-arm rods are drawn.</p>
+<h2>Acknowledgments</h2>
+<p>Special thanks to Paul Bourke for his geometric and recursive cubic constructions, which inspired several of the subtypes in this family.</p>
+<h2>Related Topics</h2><ul><li><a href="manp7vow.htm">Fractal Types Supported</a></li><li><a href="manp7w1d.htm">Animation Menu</a></li><li><a href="manp7vn4.htm">Parameter Files and Command Line Options</a></li></ul>
+<hr><footer>ManpWIN Help &copy; December 2026</footer></body></html>

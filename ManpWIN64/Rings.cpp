@@ -132,3 +132,4 @@ INT_PTR CALLBACK SelectRingsDlg(HWND hDlg, UINT message, WPARAM wParam, LPARAM l
 
     return FALSE;
     }
+

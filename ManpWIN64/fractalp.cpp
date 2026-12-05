@@ -1756,8 +1756,8 @@ struct fractalspecificstuff fractalspecific[]=
 //#define NEWTONPOLYGON			174
    {
    "Newton Polygon",
-      {realz0, imagz0, newtpoly, ES,ES,ES, ES, ES, ES, ES},
-      {0.0, 0.0, 5.0, 0.0, 0,0,0,0,0,0},
+      newtpoly, realz0, imagz0, ES,ES,ES, ES, ES, ES, ES,
+      5.0, 0.0, 0.0, 0.0, 0,0,0,0,0,0,
    -3.5, -2.0, 4.0, CONVERGING, NOFRACTAL, NOFRACTAL, 3, 0, NULL, NULL, FUNCTIONINPIXEL + USEDOUBLEDOUBLE, XAXIS, 4.0,
 //   init_NewtonPolygon, do_NewtonPolygon, "NewtonGeneral", NewtonGeneral, STDBAILOUT
    NULL, NULL, "SelectFracParams", SelectFracParams, STDBAILOUT
@@ -1853,10 +1853,12 @@ struct fractalspecificstuff fractalspecific[]=
    -3.5, -2.0, 4.0, 0, NOFRACTAL, NOFRACTAL, 5, 0, NULL, NULL, FUNCTIONINPIXEL + USEDOUBLEDOUBLE, XAXIS, 10.0,
    NullSetup, NULL, "SelectFracParams", SelectFracParams, STDBAILOUT
    },
+
+//#define NEWTONAPPLE			185
    {
    "Newton Apple",
-      realz0, imagz0, newtdegree, ES,ES,ES,ES, ES, ES, ES,
-      0.0, 0.0, 4.0, 0.0, 0.0, 0.0,0,0,0,0,
+      newtdegree, realz0, imagz0, ES,ES,ES,ES, ES, ES, ES,
+      4.0, 0.0, 0.0, 0.0, 0.0, 0.0,0,0,0,0,
 //   "Newton Apple","(testpt Param #1)","(testpt param #2)","(testpt param #3)","(testpt param #4)", 0.0, 0.0, 0.0, 0.0,
 //   -2.0,  2.0, -1.5,  1.5, 0, NOFRACTAL, NOFRACTAL, NOFRACTAL,	 NOSYM,
 //   NULL,	  NULL, 	    StandaloneSetup, test,    STDBAILOUT,
@@ -1864,11 +1866,11 @@ struct fractalspecificstuff fractalspecific[]=
 //   init_NewtonApple, do_NewtonApple, NULL, NULL, STDBAILOUT
    NULL, NULL, "SelectFracParams", SelectFracParams, STDBAILOUT
    },
-//#define NEWTONFLOWER         186
+//#define NEWTONFLOWER			186
    {
    "Newton Flower",
-      realz0, imagz0, newtdegree, ES,ES,ES,ES, ES, ES, ES,
-      0.0, 0.0, 5.0, 0.0,0,0,0,0,0,0,
+      newtdegree, realz0, imagz0, ES,ES,ES,ES, ES, ES, ES,
+      5.0, 0.0, 0.0, 0.0,0,0,0,0,0,0,
 //   "5th Order Newton","(testpt Param #1)","(testpt param #2)","(testpt param #3)","(testpt param #4)", 0.0, 0.0, 0.0, 0.0,
 //   -2.0,  2.0, -1.5,  1.5, 0, NOFRACTAL, NOFRACTAL, NOFRACTAL,	 NOSYM,
 //   NULL,	  NULL, 	    StandaloneSetup, test,    STDBAILOUT,
@@ -1907,8 +1909,8 @@ struct fractalspecificstuff fractalspecific[]=
 //#define NEWTONMSET             190
    {
    "Newton M Set",
-      realz0, imagz0, newtdegree, ES,ES,ES,ES, ES, ES, ES,
-      0.0, 0.0, 4.0, 0.0,0,0,0,0,0,0,
+      newtdegree, realz0, imagz0, ES,ES,ES,ES, ES, ES, ES,
+      4.0, 0.0, 0.0, 0.0,0,0,0,0,0,0,
    -3.5, -2.0, 4.0, CONVERGING, NOFRACTAL, NOFRACTAL, 3, 0, NULL, NULL, FUNCTIONINPIXEL + USEDOUBLEDOUBLE, XAXIS, 4.0,
    NULL, NULL, "SelectFracParams", SelectFracParams, STDBAILOUT
    },
@@ -1932,8 +1934,8 @@ struct fractalspecificstuff fractalspecific[]=
 
    {
    "Newton Cross",
-      realz0, imagz0, newtdegree, ES,ES,ES,ES, ES, ES, ES,
-      0.0, 0.0, 6.0, 0.0,0,0,0,0,0,0,
+      newtdegree, realz0, imagz0, ES,ES,ES,ES, ES, ES, ES,
+      6.0, 0.0, 0.0, 0.0,0,0,0,0,0,0,
    -3.5, -2.0, 4.0, 0, NOFRACTAL, NOFRACTAL, 3, 0, NULL, NULL, FUNCTIONINPIXEL + USEDOUBLEDOUBLE, XAXIS, 4.0,
    NULL, NULL, "SelectFracParams", SelectFracParams, STDBAILOUT
    },
@@ -1941,8 +1943,8 @@ struct fractalspecificstuff fractalspecific[]=
 //#define QUARTET1               194
    {
    "Quartet 1",
-      realz0, imagz0, newtdegree, ES,ES,ES,ES, ES, ES, ES,
-      0.0, 0.0, 3.0, 0.0,0,0,0,0,0,0,
+      newtdegree, realz0, imagz0, ES,ES,ES,ES, ES, ES, ES,
+      3.0, 0.0, 0.0, 0.0,0,0,0,0,0,0,
    -3.5,  -2.0,  4.0, 0, NOFRACTAL, NOFRACTAL, 3, 0, NULL, NULL, FUNCTIONINPIXEL + USEDOUBLEDOUBLE, XAXIS, 4.0,
    NULL, NULL, "SelectFracParams", SelectFracParams, STDBAILOUT
    },
@@ -1950,8 +1952,8 @@ struct fractalspecificstuff fractalspecific[]=
 //#define QUARTET2               195
    {
    "Quartet 2",
-      realz0, imagz0, newtdegree, ES,ES,ES,ES, ES, ES, ES,
-      0.0, 0.0, 4.0, 0.0,0,0,0,0,0,0,
+      newtdegree, realz0, imagz0, ES,ES,ES,ES, ES, ES, ES,
+      4.0, 0.0, 0.0, 0.0,0,0,0,0,0,0,
    -3.5, -2.0, 4.0, 0, NOFRACTAL, NOFRACTAL, 3, 0, NULL, NULL, FUNCTIONINPIXEL + USEDOUBLEDOUBLE, XAXIS, 4.0,
    NULL, NULL, "SelectFracParams", SelectFracParams, STDBAILOUT
    },
@@ -1959,8 +1961,8 @@ struct fractalspecificstuff fractalspecific[]=
 //#define QUARTET3               196
    {
    "Quartet 3",
-      realz0, imagz0, newtdegree, ES,ES,ES,ES, ES, ES, ES,
-      0.0, 0.0, 4.0, 0.0,0,0,0,0,0,0,
+      newtdegree, realz0, imagz0, ES,ES,ES,ES, ES, ES, ES,
+      4.0, 0.0, 0.0, 0.0,0,0,0,0,0,0,
    -3.5, -2.0, 4.0, 0, NOFRACTAL, NOFRACTAL, 3, 0, NULL, NULL, FUNCTIONINPIXEL + USEDOUBLEDOUBLE, XAXIS, 4.0,
    NULL, NULL, "SelectFracParams", SelectFracParams, STDBAILOUT
    },
@@ -2058,7 +2060,7 @@ struct fractalspecificstuff fractalspecific[]=
 
    {
 //#define NEWTONVARIATION	       207	
-   "Newton Variation", realz0, imagz0, newtdegree, ES,ES,ES, ES, ES, ES, ES, 0.0, 0.0, 3.0, 0.0,0,0,0,0,0,0,
+   "Newton Variation", realz0, imagz0, ES,ES,ES, ES, ES, ES, ES, ES, 0.0, 0.0, 0.0, 0.0,0,0,0,0,0,0,
 //   -2.0, 2.0, -1.5, 1.5, 1, NOFRACTAL, NOFRACTAL, FFORMULA, SETUP_SYM,
 //   Formula, form_per_pixel, intFormulaSetup, StandardFractal, 0,
    -3.5, -2.0, 4.0, CONVERGING, NOFRACTAL, NOFRACTAL, 3, 0, NULL, NULL, FUNCTIONINPIXEL + USEDOUBLEDOUBLE, NOSYM, 4.0,
@@ -2144,11 +2146,11 @@ struct fractalspecificstuff fractalspecific[]=
    NullSetup, DoApollonius, "ApolloniusDlg", ApolloniusDlg, STDBAILOUT
    },
    {
-//#define APOLLONIUSIFS	       217
-   "Apollonian Circles (IFS)", "Iterations", "Colour", ES, ES, ES, ES, ES, ES, ES, ES, 10000000.0, 50.0, 0.0, 0.0, 0.0, 0,0,0,0,0,
+//#define QUASIFUCHSIAN	       217
+   "Quasi-Fuchsian Fractals", "Iterations", "Colour", ES, ES, ES, ES, ES, ES, ES, ES, 10000000.0, 50.0, 0.0, 0.0, 0.0, 0,0,0,0,0,
 //   -2.0, 2.0, -1.5, 1.5, 1, NOFRACTAL, NOFRACTAL, FFORMULA, SETUP_SYM,
 //   Formula, form_per_pixel, intFormulaSetup, StandardFractal, 0,
-   -9.0, -5.0, 10.0, 0, NOFRACTAL, NOFRACTAL, 2, 0, NULL, NULL, OTHERFNINPIXEL, NOSYM, 4.0,
+   -9.0, -5.0, 10.0, 0, NOFRACTAL, NOFRACTAL, 6, 0, NULL, NULL, OTHERFNINPIXEL, NOSYM, 4.0,
    NULL, NULL, "SelectFracParams", SelectFracParams, STDBAILOUT
    },
    {
@@ -2354,21 +2356,37 @@ struct fractalspecificstuff fractalspecific[]=
    NULL, NULL, "HAILSTONEDLG", HailstoneDlg, STDBAILOUT
    },
 
-   {
+    {
 	// #define DIVIDEBROT5		246	// DivideBrot5 formula by Jim Muth
     "DivideBrot5", "Exponent a", "Denominator b", ES, ES, ES, ES, ES, ES, ES, ES, 5.0, -0.6, 0, 0, 0, 0, 0, 0, 0, 0,
     -3.5, -2.0, 4.0, 0, NOFRACTAL, NOFRACTAL, 2, 0, NULL, NULL, FRACTINTINPIXEL + USEDOUBLEDOUBLE, XAXIS, 4.0,
     NULL, NULL, "SelectFracParams", SelectFracParams, STDBAILOUT
-   },
+    },
 
-   {
-   // #define RINGS		247	// Written by Paul Bourke - Inspired by Roger Bagula - July 2019 and Herman Rings written by Paul Bourke - July 2019
+    {
+	// #define RINGS		247	// Written by Paul Bourke - Inspired by Roger Bagula - July 2019 and Herman Rings written by Paul Bourke - July 2019
     "Rings", "0=Rings 1=Herman 2=Gen 3=Roger 4=McMul 5=SingPert", "Rings: Sigma", "Herman General: Degree (3-20) / McMullen-Sing: n", "Herman General: a / McMullen-Sing: m", 
     "Herman General: b", "Herman: Tau / Sing: c Real", "Herman: c / Sing: c Imag", "Roger General G", "McM/Sing: Lambda Real", "McM/Sing: Lambda Imag",
     0, sqrt(2.0), 4, (1.0 + sqrt(5.0)) / 2.0, 0.95, (sqrt(5.0) - 1.0) / 2.0, 4.0, 100.0, 0.001, 0,
     -3.5, -2.0, 4.0, 0, NOFRACTAL, NOFRACTAL, 10, 0, NULL, NULL, FUNCTIONINPIXEL + USEDOUBLEDOUBLE, NOSYM, 4.0,
     NULL, NULL, "SelectFracParams", SelectFracParams, STDBAILOUT
-   },
+    },
+
+    {
+      // #define DOYLESPIRALS		248	// Hexagonal circle packing, spiral growth and circle inversion
+    "Doyle Spirals", "Spiral parameter P", "Spiral parameter Q", "Extent: Number of rows either side of centre", "Modes: Circle 0-4, Hex 5-9, Bubble 10-14", "Inversion (0=Off, 1=On)",
+    "Light horizontal direction", "Light vertical direction", "Ambient illumination", "Gloss shininess (modes 3 and 4)", "Specular strength", 7.0, 25.0, 30.0, 0.0, 1.0, -0.45, -0.55, 0.22, 48.0, 0.75,
+     -3.2, -1.6, 3.2, 0, NOFRACTAL, NOFRACTAL, 10, 0, NULL, NULL, OTHERFNINPIXEL, NOSYM, 1.0,
+     NULL, NULL, "SelectFracParams", SelectFracParams, STDBAILOUT
+    },
+
+    {
+    // #define MENGER			249	// Menger sponges: Cubic, Sierpinski tetrahedron, Recursive pyramids etc
+    "Menger sponges", "Subtype", "Recursion Depth (1-6)", "x rotation", "y rotation", "z rotation", "X Face Colour", "Y Face Colour", "Z Face Colour", ES, ES, 0.0, 4.0, 25.0, 35.0, 0.0, 1.0, 2.0, 4.0, 0.0, 0.0,
+    -3.2, -1.6, 3.2, 0, NOFRACTAL, NOFRACTAL, 8, 0, NULL, NULL, OTHERFNINPIXEL, NOSYM, 1.0,
+    NULL, NULL, "SelectFracParams", SelectFracParams, STDBAILOUT
+    },
+
 
 /*
    {
@@ -2395,6 +2413,258 @@ struct fractalspecificstuff fractalspecific[]=
    NULL, NULL, 0
 
 };
+
+//////////////////////////////////////////////////////////////////
+// Database of Quasi-Fuchsian fractal
+//////////////////////////////////////////////////////////////////
+
+//struct FuchsianSpecificStuff
+//    {
+//    const char *name;                    // Name of the fractal subtype
+//    const char *paramname[NUMPARAM];     // Parameter names
+//    double      paramvalue[NUMPARAM];    // Default parameter values
+//    int         numparams;               // Number of active parameters
+//    long        maxIteration;            // Maximum iterations or DFS depth
+//    double      xmin;                    // Initial left coordinate
+//    double      ymin;                    // Initial bottom coordinate
+//    double      width;                   // Initial view width
+//    };
+
+struct FuchsianSpecificStuff FuchsianSpecific[] = 
+    {
+    // 0 - Apollonius IFS
+    {
+    "Apollonian Circles (IFS)",
+	"Iterations", "Colour (0=Split)", ES, ES, ES, ES, ES, ES, ES, ES,
+	10000000.0, 15.0, 0, 0, 0, 0, 0, 0, 0, 0,
+	2, 250, -9.0, -5.0, 10.0
+    },
+    // 1 - Apollonian Gasket (DFS)
+    {
+    "Apollonian Gasket (DFS)",
+	"Min Radius (pixels)", "Max Circles", "Colour (0=Split)", "Seed (1-2)",
+	ES, ES, ES, ES, ES, ES, 0.5, 100000.0, 15.0, 1.0, 0, 0, 0, 0, 0, 0, 
+	4, 18, -2.2, -1.2, 2.4
+    },
+    // 2 - Quasi-Fuchsian Limit Set (DFS)
+    {
+    "Quasi-Fuchsian Limit Set (DFS)", "Ta Real", "Ta Imag", "Tb Real", "Tb Imag", "Epsilon", "Colour (0=Split)", "Colour Mode (0-3)", "Detail (0=Standard, 1=Special)", ES, ES,
+	1.92, 0.03, 2.0, 0.0, 0.001, 15.0, 0, 1.0, 0, 0,
+	8, 1000, -2.2, -1.2, 2.4
+    },
+
+    // 3 - Kleinian Interacting Spirals
+    {
+    "Kleinian Interacting Spirals",
+	"Ta Real", "Ta Imag", "Tb Real", "Tb Imag", "Epsilon", "Colour (0=Split)", "Colour Mode (0-3)", "Detail (0=Standard, 1=Special)", ES, ES,
+	1.91, 0.05, 1.91, 0.05, 0.01, 15.0, 0, 1.0, 0, 0,
+	8, 30, -50.0, -27.0, 54.0
+    },
+
+    // 4 - Kleinian Lacy Spirals
+    {
+    "Kleinian Lacy Spirals",
+	"Ta Real", "Ta Imag", "Tb Real", "Tb Imag", "Epsilon", "Colour (0=Split)", "Colour Mode (0-3)", "Detail (0=Standard, 1=Special)", ES, ES,
+	1.9656, 0.99536, 3.0, 0.0, 0.001, 15.0, 0, 1.0, 0, 0,
+	8, 1000, -2.2, -1.2, 2.4
+    },
+
+    // 5 - Kleinian Double Spirals (L10R)
+    {
+    "Kleinian Double Spirals",
+	"Ta Real", "Ta Imag", "Tb Real", "Tb Imag", "Epsilon", "Colour (0=Split)", "Colour Mode (0-3)", "Detail (0=Standard, 1=Special)", ES, ES,
+	1.936872603726, 0.021074052017, 1.878060670271, -1.955723310188, 0.01, 15.0, 0, 1.0, 0, 0,
+	8, 30, -106.0, -55.0, 112.0
+    },
+
+    // 6 - Kleinian Delicate Lace
+    {
+    "Kleinian Delicate Lace",
+	"Ta Real", "Ta Imag", "Tb Real", "Tb Imag", "Epsilon", "Colour (0=Split)", "Colour Mode (0-3)", "Detail (0=Standard, 1=Special)", ES, ES,
+	1.89, 0.05, 2.0, 0.0, 0.001, 15.0, 0, 1.0, 0, 0,
+	8, 1000, -2.2, -1.2, 2.4
+    },
+
+    // 7 - Kleinian Linked Fronds
+    {
+    "Kleinian Linked Fronds",
+	"Ta Real", "Ta Imag", "Tb Real", "Tb Imag", "Epsilon", "Colour (0=Split)", "Colour Mode (0-3)", "Detail (0=Standard, 1=Special)", ES, ES,
+	1.94, 0.05, 1.94, 0.05, 0.01, 15.0, 0, 1.0, 0, 0,
+	8, 40, -32.0, -18.0, 36.0
+    },
+
+    // 8 - Kleinian Mirror Fronds
+    {
+    "Kleinian Mirror Fronds",
+	"Ta Real", "Ta Imag", "Tb Real", "Tb Imag", "Epsilon", "Colour (0=Split)", "Colour Mode (0-3)", "Detail (0=Standard, 1=Special)", ES, ES,
+	1.87, 0.1, 1.87, -0.1, 0.01, 15.0, 0, 1.0, 0, 0,
+	8, 24, -36.0, -20.0, 40.0
+    },
+
+    // 9 - Kleinian 1/7 Cusp
+    {
+    "Kleinian 1-7 Cusp",
+	"Ta Real", "Ta Imag", "Tb Real", "Tb Imag", "Epsilon", "Colour", "Colour Mode (0-3)", "Detail (0=Standard, 1=Special)", ES, ES,
+	1.846276, -0.09628, 2.0, 0.0, 0.001, 15.0, 0, 1.0, 0, 0,
+	8, 1000, -2.2, -1.2, 2.4
+    },
+
+    // 10 - Kleinian 1/15 Cusp
+    {
+    "Kleinian 1-15 Cusp",
+	"Ta Real", "Ta Imag", "Tb Real", "Tb Imag", "Epsilon", "Colour (0=Split)", "Colour Mode (0-3)", "Detail (0=Standard, 1=Special)", ES, ES,
+	1.958591, -0.01128, 2.0, 0.0, 0.001, 15.0, 0, 1.0, 0, 0,
+	8, 1000, -2.2, -1.2, 2.4
+    },
+
+    // 11 - Kleinian Conjugate I
+    {
+    "Kleinian Conjugate I",
+	"Ta Real", "Ta Imag", "Tb Real", "Tb Imag", "Epsilon", "Colour (0=Split)", "Colour Mode (0-3)", "Detail (0=Standard, 1=Special)", ES, ES,
+	1.8385, -0.0964, 1.7667, -0.2201, 0.01, 15.0, 0, 1.0, 0, 0,
+	8, 1000, -11.0, -6.2, 12.4
+    },
+
+    // 12 - Kleinian Conjugate II
+    {
+    "Kleinian Conjugate II",
+	"Ta Real", "Ta Imag", "Tb Real", "Tb Imag", "Epsilon", "Colour (0=Split)", "Colour Mode (0-3)", "Detail (0=Standard, 1=Special)", ES, ES,
+	1.8385, -0.0964, 1.7667, 0.2201, 0.05, 15.0, 0, 1.0, 0, 0,
+	8, 45, -58.0, -30.0, 60.0
+    },
+
+    // 13 - Kleinian Golden Degeneracy
+    {
+    "Kleinian Golden Degeneracy",
+	"Ta Real", "Ta Imag", "Tb Real", "Tb Imag", "Epsilon", "Colour (0=Split)", "Colour Mode (0-3)", "Detail (0=Standard, 1=Special)", ES, ES,
+	1.6168866453, -1.29432650, 2.0, 0.0, 0.001, 15.0, 0, 1.0, 0, 0,
+	8, 1000, -2.2, -1.2, 2.4
+    },
+
+    // 14 - Kleinian Spiral Degeneracy (L3R)
+    {
+    "Kleinian Spiral Degeneracy",
+	"Ta Real", "Ta Imag", "Tb Real", "Tb Imag", "Epsilon", "Colour (0=Split)", "Colour Mode (0-3)", "Detail (0=Standard, 1=Special)", ES, ES,
+	1.727154868638, -0.228442123457, 1.572495224561, 1.575566700023, 0.3, 15.0, 0, 1.0, 0, 0,
+	8, 500, -1500.0, -770.0, 1540.0
+    },
+
+    // 15 - Kleinian Double Spiral Fronds (L4R)
+    {
+    "Kleinian Double Spiral Fronds",
+	"Ta Real", "Ta Imag", "Tb Real", "Tb Imag", "Epsilon", "Colour (0=Split)", "Colour Mode (0-3)", "Detail (0=Standard, 1=Special)", ES, ES,
+	1.79210587, -0.141970345, 1.64779887126, 1.721433237, 0.1, 15.0, 0, 1.0, 0, 0,
+	8, 40, -144.0, -75.0, 150.0
+    },
+
+	    // 16 - Kleinian 1/23 Cusp
+    {
+    "Kleinian 1-23 Cusp",
+	"Ta Real", "Ta Imag", "Tb Real", "Tb Imag", "Epsilon", "Colour (0=Split)", "Colour Mode (0-3)", "Detail (0=Standard, 1=Special)", ES, ES,
+	1.98179, -0.00320, 2.0, 0.0, 0.001, 15.0, 0, 1.0, 0, 0,
+	8, 1000, -2.2, -1.2, 2.4
+    },
+
+	    // 17 - Kleinian 1/31 Cusp
+    {
+    "Kleinian 1-31 Cusp",
+	"Ta Real", "Ta Imag", "Tb Real", "Tb Imag", "Epsilon", "Colour (0=Split)", "Colour Mode (0-3)", "Detail (0=Standard, 1=Special)", ES, ES,
+	1.98987, -0.00131, 2.0, 0.0, 0.001, 15.0, 0, 1.0, 0, 0,
+	8, 1000, -2.2, -1.2, 2.4
+    },
+
+	    // 18 - Kleinian 1/60 Cusp
+    {
+    "Kleinian 1-60 Cusp",
+	"Ta Real", "Ta Imag", "Tb Real", "Tb Imag", "Epsilon", "Colour (0=Split)", "Colour Mode (0-3)", "Detail (0=Standard, 1=Special)", ES, ES,
+	1.99726820, -0.00018236, 2.0, 0.0, 0.001, 15.0, 0, 1.0, 0, 0,
+	8, 1000, -2.2, -1.2, 2.4
+    },
+
+	    // 19 - Kleinian 8/13 Limit Set
+    {
+    "Kleinian 8-13 Limit Set",
+	"Ta Real", "Ta Imag", "Tb Real", "Tb Imag", "Epsilon", "Colour (0=Split)", "Colour Mode (0-3)", "Detail (0=Standard, 1=Special)", ES, ES,
+	1.62217905, -1.28170820, 2.0, 0.0, 0.001, 15.0, 0, 0, 0, 0,
+	8, 1000, -2.2, -1.2, 2.4
+    },
+
+	    // 20 - Kleinian Golden Mirror
+    {
+    "Kleinian Golden Mirror",
+	"Ta Real", "Ta Imag", "Tb Real", "Tb Imag", "Epsilon", "Colour (0=Split)", "Colour Mode (0-3)", "Detail (0=Standard, 1=Special)", ES, ES,
+	1.6168866453, -0.7056734968, 2.0, 0.0, 0.001, 15.0, 0, 1.0, 0, 0,
+	8, 1000, -2.2, -1.2, 2.4
+    },
+
+	    // 21 - Kleinian Single Degeneracy
+    {
+    "Kleinian Single Degeneracy",
+	"Ta Real", "Ta Imag", "Tb Real", "Tb Imag", "Epsilon", "Colour (0=Split)", "Colour Mode (0-3)", "Detail (0=Standard, 1=Special)", ES, ES,
+	1.7847, 0.73852, 3.0, 0.0, 0.001, 15.0, 0, 1.0, 0, 0,
+	8, 1000, -2.2, -1.2, 2.4
+    },
+
+	    // 22 - Kleinian Spiral Variation (A1)
+    {
+    "Kleinian Spiral Variation",
+	"Ta Real", "Ta Imag", "Tb Real", "Tb Imag", "Epsilon", "Colour (0=Split)", "Colour Mode (0-3)", "Detail (0=Standard, 1=Special)", ES, ES,
+	1.91, 0.08, 1.91, 0.05, 0.01, 15.0, 0, 1.0, 0, 0,
+	8, 40, -28.0, -15.0, 30.0
+    },
+
+	    // 23 - Kleinian Asymmetric Spirals (A2)
+    {
+    "Kleinian Asymmetric Spirals",
+	"Ta Real", "Ta Imag", "Tb Real", "Tb Imag", "Epsilon", "Colour (0=Split)", "Colour Mode (0-3)", "Detail (0=Standard, 1=Special)", ES, ES,
+	1.91, 0.05, 1.94, 0.08, 0.01, 15.0, 0, 1.0, 0, 0,
+	8, 30, -52.0, -28.0, 56.0
+    },
+
+	    // 24 - Kleinian Opposing Fronds (B1)
+    {
+    "Kleinian Opposing Fronds",
+	"Ta Real", "Ta Imag", "Tb Real", "Tb Imag", "Epsilon", "Colour (0=Split)", "Colour Mode (0-3)", "Detail (0=Standard, 1=Special)", ES, ES,
+	1.87, 0.15, 1.87, -0.10, 0.01, 15.0, 0, 1.0, 0, 0,
+	8, 24, -22.0, -12.0, 24.0
+    },
+
+	    // 25 - Kleinian Sweeping Branches (B2)
+    {
+    "Kleinian Sweeping Branches",
+	"Ta Real", "Ta Imag", "Tb Real", "Tb Imag", "Epsilon", "Colour (0=Split)", "Colour Mode (0-3)", "Detail (0=Standard, 1=Special)", ES, ES,
+	1.85, 0.10, 1.90, -0.15, 0.001, 15.0, 0, 1.0, 0, 0,
+	8, 24, -3.5, -2.0, 4.0
+    },
+
+	    // 26 - Kleinian Open Degeneration (C1)
+    {
+    "Kleinian Open Degeneration",
+	"Ta Real", "Ta Imag", "Tb Real", "Tb Imag", "Epsilon", "Colour (0=Split)", "Colour Mode (0-3)", "Detail (0=Standard, 1=Special)", ES, ES,
+	1.78, 0.70, 3.0, 0.0, 0.001, 15.0, 0, 1.0, 0, 0,
+	8, 36, -1.5, -0.8, 1.6
+    },
+
+	    // 27 - Kleinian Curved Degeneration (C2)
+    {
+    "Kleinian Curved Degeneration",
+	"Ta Real", "Ta Imag", "Tb Real", "Tb Imag", "Epsilon", "Colour (0=Split)", "Colour Mode (0-3)", "Detail (0=Standard, 1=Special)", ES, ES,
+	1.80, 0.80, 3.0, 0.0, 0.001, 15.0, 0, 1.0, 0, 0,
+	8, 24, -1.4, -0.75, 1.5
+    },
+
+#ifdef STOCHASTIC
+	    // 28 - Kleinian Stochastic
+    {
+    "Kleinian Stochastic",
+	"Ta Real", "Ta Imag", "Tb Real", "Tb Imag", "Samples", "Colour (0=Split)", "Colour Mode (0-3)", "Detail (0=Standard, 1=Special)", ES, ES,
+	1.91, 0.05, 1.91, 0.05, 200000000.0, 0.0, 0.0, 0.0, 0, 0,
+	6, 30, -50.0, -27.0, 54.0
+    },
+#endif
+    
+    NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    };
 
 //////////////////////////////////////////////////////////////////
 // database of Ring fractals
@@ -2498,9 +2768,9 @@ struct RingSpecificStuff RingSpecific[] =
 
     // 10 - Basilica–Rabbit Rational Map
     {
-    "Basilica–Rabbit Rational Map",
+    "Basilica-Rabbit Rational Map",
     "a Real", "a Imag", "Four-Corner Mapping (0=No, 1=Yes)", "Colouring (0=Off, 1=Sum, 2=Contours, 3=Trap, 4=Conv)", ES, ES, ES, ES, ES, ES,
-    -0.5, -0.866025403784439, 0.20, 0.0, 0.0, 0.0, 0, 0, 0, 0,
+    -0.5, -0.866025403784439, 0.0, 0.0, 0.0, 0.0, 0, 0, 0, 0,
     4, 4.0, 250, -3.5, -2.0, 4.0
     },
 
@@ -2514,7 +2784,7 @@ struct RingSpecificStuff RingSpecific[] =
 
     // 12 - Chebyshev–Halley
     {
-    "Chebyshev–Halley Rings",
+    "Chebyshev-Halley Rings",
     "Degree n(2 - 20)", "Alpha", "Four-Corner Mapping (0=No, 1=Yes)", "Colouring (0=Off, 1=Sum, 2=Contours, 3=Trap, 4=Conv)", ES, ES, ES, ES, ES, ES,
     3.0, -0.50, 0.0, 0.0, 0.0, 0.0, 0, 0, 0, 0,
     4, 4.0, 250, -9.0, -5.0, 10.0
@@ -2546,6 +2816,303 @@ struct RingSpecificStuff RingSpecific[] =
 
 
 	NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    };
+
+//////////////////////////////////////////////////////////////////
+// database of Menger Sponge fractals
+//////////////////////////////////////////////////////////////////
+
+struct MengerSpecificStuff MengerSpecific[] =
+    {
+//    char    *name;              // Name of the fractal subtype
+//    char    *paramname[NUMPARAM]; // Parameter names
+//    double  paramvalue[NUMPARAM]; // Default parameter values
+//    int     numparams;          // Number of active parameters
+//    int     children;           // Children per recursive subdivision
+//    double  xmin;               // Initial left coordinate
+//    double  ymin;               // Initial bottom coordinate
+//    double  width;              // Initial view width
+//    Transformation3D View3D;    // Default 3D viewing parameters
+
+    // 0 - Menger Sponge
+    {
+    "Menger Sponge",
+    "Recursion Depth (1-6)", "X Face Colour", "Y Face Colour", "Z Face Colour", "Colour Mode (0-4)", ES, ES, ES, ES, ES,
+    4.0, 28.0, 24.0, 20.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+    5, 20, -3.5, -2.0, 4.0,
+    {{25.0, 35.0, 0.0}}
+    },
+
+    // 1 - Vicsek 3D Cross
+    {
+    "Vicsek 3D Cross",
+    "Recursion Depth (1-6)", "X Face Colour", "Y Face Colour", "Z Face Colour", "Colour Mode (0-4)", ES, ES, ES, ES, ES,
+    3.0, 28.0, 24.0, 20.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+    5, 7, -2.6, -1.3, 2.8,
+    {{10.0, 15.0, 0.0}}
+    },
+
+    // 2 - Vicsek 3D Corner Cross
+    {
+    "Vicsek 3D Corner Cross",
+    "Recursion Depth (1-6)", "X Face Colour", "Y Face Colour", "Z Face Colour", "Colour Mode (0-4)", ES, ES, ES, ES, ES,
+    3.0, 28.0, 24.0, 20.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+    5, 9, -3.5, -2.0, 4.0,
+    {{10.0, 15.0, 0.0}}
+    },
+
+    // 3 - 3D Cantor Dust
+    {
+    "3D Cantor Dust",
+    "Recursion Depth (1-6)", "X Face Colour", "Y Face Colour", "Z Face Colour", "Colour Mode (0-4)", ES, ES, ES, ES, ES,
+    3.0, 28.0, 24.0, 20.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+    5, 8, -3.5, -2.0, 4.0,
+    {{5.0, 5.0, 0.0}}
+    },
+
+    // 4 - Square-based Sierpinski Pyramid
+    {
+    "Square-based Sierpinski Pyramid",
+    "Recursion Depth (1-6)", "Face 1 Colour", "Face 2 Colour", "Face 3 Colour", "Face 4 Colour", "Base Colour", "Colour Mode (0-4)", ES, ES, ES,
+    4.0, 28.0, 24.0, 20.0, 15.0, 30.0, 0.0, 0.0, 0.0, 0.0,
+    7, 5, -3.5, -2.0, 4.0,
+    {{10.0, 25.0, 0.0}}
+    },
+
+    // 5 - Sierpinski Tetrahedron
+    {
+    "Sierpinski Tetrahedron",
+    "Recursion Depth (1-6)", "Face 1 Colour", "Face 2 Colour", "Face 3 Colour", "Base Colour", "Colour Mode (0-4)", ES, ES, ES, ES,
+    5.0, 28.0, 24.0, 20.0, 15.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+    6, 4, -2.35, -1.5, 2.5,
+    {{-20.0, 122.0, 0.0}}
+    },
+
+    // 6 - Sierpinski Octahedron
+    {
+    "Sierpinski Octahedron",
+    "Recursion Depth (0-6)", "Face 1 Colour", "Face 2 Colour", "Face 3 Colour", "Face 4 Colour", "Colour Mode (0-4)", ES, ES, ES, ES,
+    4.0, 28.0, 24.0, 20.0, 15.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+    6, 6, -2.1, -1.2, 2.4,
+    {{-20.0, 10.0, 0.0}}
+    },
+
+    // 7 - Sierpinski Icosahedron
+    {
+    "Sierpinski Icosahedron",
+    "Recursion Depth (0-5)", "Face 1 Colour", "Face 2 Colour", "Face 3 Colour", "Face 4 Colour", "Colour Mode (0-4)", ES, ES, ES, ES,
+    2.0, 28.0, 24.0, 20.0, 15.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+    6, 12, -2.1, -1.2, 2.4,
+    {{-15.0, 25.0, 0.0}}
+    },
+
+    // 8 - Sierpinski Dodecahedron
+    {
+    "Sierpinski Dodecahedron",
+    "Recursion Depth (0-5)", "Face 1 Colour", "Face 2 Colour", "Face 3 Colour", "Face 4 Colour", "Face 5 Colour", "Colour Mode (0-4)", ES, ES, ES,
+    2.0, 28.0, 24.0, 22.0, 20.0, 15.0, 0.0, 0.0, 0.0, 0.0,
+    7, 20, -2.1, -1.2, 2.4,
+    {{-15.0, 35.0, 0.0}}
+    },
+
+    // 9 - Crossed Menger - Triangular Prism
+    {
+    "Crossed Menger — Triangular Prism",
+    "Recursion Depth (0-7)", "Face 1 Colour", "Face 2 Colour", "Face 3 Colour", "Base Colour", "Colour Mode (0-4)", ES, ES, ES, ES,
+    4.0, 28.0, 24.0, 20.0, 15.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+    6, 15, -2.8, -1.1, 2.8,
+    {{10.0, 25.0, 0.0}}
+    },
+
+    // 10 - Mosely Snowflake
+    {
+    "Mosely Snowflake",
+    "Recursion Depth (0-6)", "X Face Colour", "Y Face Colour", "Z Face Colour", "Colour Mode (0-4)", ES, ES, ES, ES, ES,
+    2.0, 28.0, 24.0, 20.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+    5, 19, -3.5, -2.0, 4.0,
+    {{25.0, 35.0, 0.0}}
+    },
+
+    // 11 - Jerusalem Cube
+    {
+    "Jerusalem Cube",
+    "Recursion Depth (0-5)", "X Face Colour", "Y Face Colour", "Z Face Colour", "Colour Mode (0-4)", ES, ES, ES, ES, ES,
+    3.0, 28.0, 24.0, 20.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+    5, 20, -3.5, -2.0, 4.0,
+    {{25.0, 35.0, 0.0}}
+    },
+
+    // 12 - 3D Edge Sponge
+    {
+    "3D Edge Sponge",
+    "Recursion Depth (0-6)", "X Face Colour", "Y Face Colour", "Z Face Colour", "Colour Mode (0-4)", ES, ES, ES, ES, ES,
+    2.0, 28.0, 24.0, 20.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+    5, 12, -3.5, -2.0, 4.0,
+    {{25.0, 35.0, 0.0}}
+    },
+
+    // 13 - Galena Crystal
+    {
+    "Galena Crystal",
+    "Recursion Depth (0-7)", "X Face Colour", "Y Face Colour", "Z Face Colour", "Colour Mode (0-4)", ES, ES, ES, ES, ES,
+    4.0, 28.0, 24.0, 20.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+    5, 6, -6.2, -3.5, 7.0,
+    {{-25.0, 45.0, 0.0}}
+    },
+
+    // 14 - Galena Edge Crystal (Paul Bourke)
+    {
+    "Galena Edge Crystal",
+    "Recursion Depth (0-7)", "X Face Colour", "Y Face Colour", "Z Face Colour", "Colour Mode (0-4)", ES, ES, ES, ES, ES,
+    6.0, 28.0, 24.0, 20.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+    5, 6, -4.0, -2.2, 4.4,
+    {{-25.0, 45.0, 0.0}}
+    },
+
+    // 15 - Spherical Tetrahedron
+    {
+    "Spherical Tetrahedron",
+    "Recursion Depth (0-7)", "Sphere Colour", "Colour Mode (0-4)", ES, ES, ES, ES, ES, ES, ES,
+    7.0, 72.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+    3, 4, -1.8, -1.1, 2.0,
+    {{25.0, 115.0, -15.0}}
+    },
+
+    // 16 - Spherical Octahedral Sponge
+    {
+    "Spherical Octahedral Sponge",
+    "Recursion Depth (0-7)", "Sphere Colour", "Colour Mode (0-4)", ES, ES, ES, ES, ES, ES, ES,
+    6.0, 72.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+    3, 6, -2.2, -1.3, 2.4,
+    {{225.0, 325.0, 160.0}}
+    },
+
+    // 17 - Tetrahedral Octahedral Sphere Sponge
+    {
+    "Tetrahedral Octahedral Sphere Sponge",
+    "Recursion Depth (0-7)", "Sphere Colour", "Colour Mode (0-4)", ES, ES, ES, ES, ES, ES, ES,
+    6.0, 72.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+    3, 4, -1.70, -0.92, 1.8,
+    {{20.0, 63.0, 0.0}}
+    },
+
+    // 18 - Combined Spheres and Cubes Octahedron
+    {
+    "Combined Spheres and Cubes Octahedron",
+    "Recursion Depth (0-7)", "Cube Colour", "Sphere Colour", "Colour Mode (0-4)", ES, ES, ES, ES, ES, ES,
+    7.0, 26.0, 72.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+    4, 6, -0.3, -0.16, 0.33,
+    {{225.0, 325.0, 160.0}}
+    },
+
+    // 19 - Iterated Tetrahedral Sphere Construction
+    {
+    "Iterated Tetrahedral Sphere Construction",
+    "Recursion Depth (0-7)", "Sphere Colour", "ChildScale", "TetraSpacing", "ChildRoll", "Colour Mode (0-4)", ES, ES, ES, ES,
+    7.0, 72.0, 0.55, 1.2, 120.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+    6, 4, -1.9, -0.77, 2.1,
+    {{-45.0, 120.0, 90.0}}
+    },
+
+    // 20 - Iterated Tetrahedral Cube and Sphere Construction
+    {
+    "Iterated Tetrahedral Cube and Sphere Construction",
+    "Recursion Depth (0-7)", "Cube Colour", "Sphere Colour", "Colour Mode (0-4)", ES, ES, ES, ES, ES, ES,
+    7.0, 28.0, 72.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+    4, 4, -2.0, -1.0, 2.0,
+    {{-45.0, 45.0, 30.0}}
+    },
+
+    // 21 - Recursive Cubic Cross Construction
+    {
+    "Recursive Cubic Cross Construction",
+    "Recursion Depth (0-8)", "Cube Colour", "Factor", "AxisSpacing", "Colour Mode (0-4)", ES, ES, ES, ES, ES,
+    5.0, 28.0, 1.5, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+    5, 4, -3.0, -1.5, 3.1,
+    {{25.0, 35.0, 0.0}}
+    },
+
+    // 22 - Recursive Open-Centre Cubic (Paul Bourke reconstruction)
+    {
+    "Recursive Open-Centre Cubic",
+    "Recursion Depth (0-6)", "Face 1 Colour", "Face 2 Colour", "Face 3 Colour", "Factor", "AxisSpacing", "Colour Mode (0-4)", ES, ES, ES,
+    6.0, 28.0, 24.0, 20.0, 1.5, 1.0, 0.0, 0.0, 0.0, 0.0,
+    7, 6, -1.7, -0.9, 1.9,
+    {{25.0, 35.0, 0.0}}
+    },
+
+    // 23 - Bourke Recursive Cubic Construction
+    {
+    "Bourke Recursive Cubic Construction",
+    "Recursion Depth (0-7)", "X Face Colour", "Y Face Colour", "Z Face Colour", "Factor", "AxisSpacing", "Colour Mode (0-4)", ES, ES, ES,
+    6.0, 28.0, 28.0, 28.0, 1.5, 1.3, 0.0, 0.0, 0.0, 0.0,
+    7, 7, -1.8, -1.0, 2.0,
+    {{-25.0, 45.0, 0.0}}
+    },
+
+    // 24 - Generalised Recursive Construction
+    {
+    "Generalised Recursive Construction",
+    {
+    "Recursion Depth (0-7)",
+    "Face Colour",
+    "Central Object Type (0-8)",
+    "Child Object Type (1-8)",
+    "Child Arrangement (0-12)",
+    "Child Scale",
+    "Reduction Factor (-ve=Fixed DD)",
+    "Child Spacing (DD)",
+    "Central Object Rule (0-2)",
+    "Colour Mode (0-4)"
+    },
+    {5.0, 28.0, 1.0, 1.0, 0.0, 0.5, 1.5, 1.3, 2.0, 0.0},
+    10, 7, -2.7, -1.4, 2.9,
+    {{25.0, 35.0, 0.0}}
+    },
+
+    // 25 - Rotated Recursive Construction
+    {
+    "Rotated Recursive Construction",
+    {
+    "Spiral Depth (0-7)",
+    "Face Colour",
+    "Rotation Angle (degrees)",
+    "Size Reduction (0-1)",
+    "Object Scale",
+    "Initial Spiral Radius",
+    "Cube Half Extent",
+    "Spiral Arms (1-12)",
+    "Object Type (1-8)",
+    "Colour Mode (0-4)"
+    },
+    {5.0, 28.0, 12.0, 0.93, 0.23, 1.75, 2.0, 4.0, 1.0, 1.0},
+    10, 7, -7.0, -3.4, 7.5,
+    {{25.0, 35.0, 0.0}}
+    },
+
+    // 26 - Curved Spiral Construction
+    {
+    "Curved Spiral Construction",
+    {
+    "Spiral Depth (0-7)",
+    "Face Colour",
+    "Rotation Angle (degrees)",
+    "Size Reduction (0-1)",
+    "Object Scale",
+    "Object Type (1-8)",
+    "Primitive Rotation (degrees)",
+    "Rod Thickness (0=Off, +Along, -Across)",
+    "Surface Curvature",
+    "Colour Mode (0-4)"
+    },
+    {5.0, 28.0, 12.0, 0.93, 0.23, 1.0, 0.0, 0.0, 0.0, 1.0},
+    10, 7, -7.0, -3.4, 7.5,
+    {{25.0, 35.0, 0.0}}
+    },
+
+
+
+    {}      // End of database
     };
 
 //////////////////////////////////////////////////////////////////

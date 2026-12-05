@@ -387,3 +387,28 @@ enum REALTIMEJULIAMODE
     RTJ_INVERSE_JULIA
     };
 
+/**************************************************************************
+    Common 3D transformation and lighting parameters.
+
+    Independent of the fractal-specific param[] array.
+
+    Used by Menger Sponges, Surfaces, Knots, Curves and Oscillators.
+**************************************************************************/
+
+struct Transformation3D
+    {
+    double Rotation[3] = { 0.0, 0.0, 0.0 };
+
+    double Lighting[6] =
+	{
+	45.0,       // Main light azimuth
+	35.0,       // Main light elevation
+	25.0,       // Ambient intensity
+	75.0,       // Diffuse intensity
+	225.0,      // Fill light azimuth
+	0.0         // Fill light intensity
+	};
+
+    double Perspective = 0.0;
+    };
+

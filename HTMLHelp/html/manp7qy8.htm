@@ -76,6 +76,9 @@ a {
     text-decoration: underline;
 }
 
+a:visited { color: #66ccff; }
+a:hover { color: #00ffff; }
+
 footer {
     margin-top: 10px;
     font-size: 0.9em;
@@ -93,9 +96,67 @@ ManpWIN has undergone continuous development over many years, with ongoing
 improvements to performance, precision, and fractal exploration capabilities.
 </p>
 
-<h2>Latest Release (November 2026)</h2>
+<h2>Latest Release (December 2026)</h2>
 
-<h2>ManpWIN 4.06a</h2>
+<h2>ManpWIN 4.07</h2>
+
+<p>
+ManpWIN 4.07 significantly expands fractal exploration with Quasi-Fuchsian and
+Kleinian limit sets, Doyle Spirals, and a comprehensive family of three-dimensional
+recursive constructions. This release also introduces interactive 3D viewing,
+configurable lighting, perspective projection and enhanced animation capabilities
+for Menger Sponges.
+</p>
+
+<h3>Quasi-Fuchsian and Kleinian Fractals</h3>
+<ul>
+<li>Added Kleinian and Quasi-Fuchsian limit sets using adaptive depth-first traversal of M&ouml;bius transformations.</li>
+<li>Introduced colour splitting, multiple colour modes and selectable rendering methods.</li>
+<li>Improved rendering performance, fine-detail generation and unlimited node processing.</li>
+<li>Expanded the default fractal database and improved progress reporting.</li>
+<li>Corrected a longstanding Apollonian IFS orbit-update and colouring fault that caused stray pixels.</li>
+</ul>
+
+<h3>Doyle Spirals and Enhanced Circle Rendering</h3>
+<ul>
+<li>Added Doyle Spirals with 15 rendering modes covering circles, hexagons and soap bubbles.</li>
+<li>Introduced outline, filled, classic 3D, glossy colour and silver rendering.</li>
+<li>Added configurable lighting, specular highlights and two-bubble rendering.</li>
+<li>Extended enhanced circle rendering to Apollonian Circles and Circles Fractal.</li>
+</ul>
+
+<h3>Menger Sponges and Recursive 3D Constructions</h3>
+<ul>
+<li>Added 27 three-dimensional fractal subtypes, including classical sponges, all five Platonic solids, crystal formations, spherical constructions and recursive cubic structures.</li>
+<li>Implemented memory-efficient recursive geometry generation with Z-buffer hidden-surface removal.</li>
+<li>Added Generalised Recursive Construction with eight selectable geometric primitives, thirteen child arrangements and configurable central object rules, scaling and spacing.</li>
+<li>Added Rotated and Curved Spiral Constructions with individual primitive rotation, surface curvature and connecting rods.</li>
+<li>Implemented five selectable colour modes across all 27 subtypes, including palette-based colouring and a twelve-colour construction palette.</li>
+</ul>
+
+<h3>Interactive 3D Viewing and Animation for Menger Sponges</h3>
+<ul>
+<li>Introduced interactive 3D rotation and lighting controls with live fractal previews, automatic scaling and adjustable preview depth.</li>
+<li>Added mouse-controlled rotation about all three axes.</li>
+<li>Implemented perspective projection and configurable main, ambient and fill lighting.</li>
+<li>Introduced a reusable 3D transformation and lighting structure independent of the ordinary fractal parameters, providing a foundation for future support of other fractal families.</li>
+<li>Extended PAR file support to preserve rotation, lighting and perspective settings.</li>
+<li>Added 3D parameter animation of rotation, lighting, perspective and recursion depth.</li>
+</ul>
+<p>These new interactive 3D viewing and animation capabilities are currently available for all 27 Menger Sponge subtypes.</p>
+
+<h3>Corrections and General Improvements</h3>
+<ul>
+<li>Corrected incorrect degree parameter assignments in several Tierazon fractals.</li>
+<li>Fixed incorrect parameter names in parameter animation dialogues.</li>
+<li>Corrected parameter animation restart handling when starting from a non-zero frame.</li>
+<li>Improved status reporting, colour control and rendering efficiency.</li>
+<li>Expanded the help system with new fractal documentation, illustrations, parameter descriptions and updated acknowledgments.</li>
+</ul>
+
+<h2>Previous Releases</h2>
+
+<p><b>ManpWIN 4.06a</b></p>
 
 <p>
 ManpWIN 4.06a extends the fractal catalogue, adds a sixteen-member Rings
@@ -103,7 +164,6 @@ family with new colouring methods, improves high-precision arithmetic and
 thread safety, and extends Fractint compatibility and rendering reliability.
 </p>
 
-<h3>New Fractals and Features</h3>
 <ul>
 <li>Added the Halley fractal and improved testing of Fractint fractals capable
 of using arbitrary precision.</li>
@@ -115,10 +175,8 @@ benefit from refinement.</li>
 <li>Added Icons3D and DivideBrot5 fractals; fixed Ant rendering and improved
 width reporting in the Status window.</li>
 <li>Added support for <code>rotation=</code> in Fractint PAR file handling.</li>
-</ul>
 
-<h3>Rings Fractal Family</h3>
-<ul>
+
 <li>Added Paul Bourke's Rings fractal and expanded the family to sixteen
 rational-map subtypes, each with subtype-specific parameter definitions and
 starting views.</li>
@@ -133,10 +191,8 @@ and quad-double arithmetic.</li>
 precision-aware implementations.</li>
 <li>Fixed a crash in the Status Information dialogue (Tab) caused by null
 parameter-name pointers for unused Rings parameters.</li>
-</ul>
 
-<h3>Precision, Performance, and Reliability</h3>
-<ul>
+
 <li>Extended template-based arithmetic to Phoenix, Complex Phoenix, Mandel
 Phoenix, complex-powered, Barnsley, Tetration, and Kleinian fractals, with
 high-precision testing.</li>
@@ -153,7 +209,7 @@ safer complex logarithmic/trigonometric and singularity handling, and
 completed the associated PAR test set.</li>
 </ul>
 
-<h2>Previous Releases</h2>
+
 
 <p><b>ManpWIN 4.06</b></p>
 
@@ -602,7 +658,7 @@ A detailed development history is maintained by the project owner and can be pro
 <hr>
 
 <footer>
-  ManpWIN Help &copy; November 2026
+  ManpWIN Help &copy; December 2026
 </footer>
 </body>
 </html>

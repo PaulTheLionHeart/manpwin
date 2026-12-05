@@ -11,7 +11,6 @@
 ***************************************************************************/
 
 void	CMatrix::identity(MATRIXPTR m)
-
     {
     int	i, j;
 
@@ -29,7 +28,6 @@ void	CMatrix::identity(MATRIXPTR m)
 ***************************************************************************/
 
 void	CMatrix::mat_mul(MATRIXPTR mat1, MATRIXPTR mat2, MATRIXPTR mat3)
-
     {
     MATRIX	New;
     int	i, j;
@@ -50,7 +48,6 @@ void	CMatrix::mat_mul(MATRIXPTR mat1, MATRIXPTR mat2, MATRIXPTR mat3)
 ***************************************************************************/
 
 void	CMatrix::scale(double sx, double sy, double sz, MATRIXPTR m)
-
     {
     MATRIX	scale;
 
@@ -66,7 +63,6 @@ void	CMatrix::scale(double sx, double sy, double sz, MATRIXPTR m)
 ***************************************************************************/
 
 void	CMatrix::xrot(double theta, MATRIXPTR m)
-
     {
     MATRIX	rot;
     double	sintheta, costheta;
@@ -86,7 +82,6 @@ void	CMatrix::xrot(double theta, MATRIXPTR m)
 ***************************************************************************/
 
 void	CMatrix::yrot(double theta, MATRIXPTR m)
-
     {
     MATRIX	rot;
     double	sintheta, costheta;
@@ -106,7 +101,6 @@ void	CMatrix::yrot(double theta, MATRIXPTR m)
 ***************************************************************************/
 
 void	CMatrix::zrot(double theta, MATRIXPTR m)
-
     {
     MATRIX rot;
     double sintheta, costheta;
@@ -126,7 +120,6 @@ void	CMatrix::zrot(double theta, MATRIXPTR m)
 ***************************************************************************/
 
 void	CMatrix::trans(double tx, double ty, double tz, MATRIXPTR m)
-
     {
     MATRIX	trans;
 
@@ -142,7 +135,6 @@ void	CMatrix::trans(double tx, double ty, double tz, MATRIXPTR m)
 ***************************************************************************/
 
 int	CMatrix::vmult(VECTORPTR s, MATRIXPTR m, VECTORPTR t)
-
     {
     VECTOR	tmp;
     int	i, j;
@@ -166,7 +158,6 @@ int	CMatrix::vmult(VECTORPTR s, MATRIXPTR m, VECTORPTR t)
 ***************************************************************************/
 
 void	CMatrix::InitTransformation(double tx, double ty, double tz, double x_rot, double y_rot, double z_rot)
-
     {
     double	xval, yval, zval;
 
@@ -190,7 +181,6 @@ void	CMatrix::InitTransformation(double tx, double ty, double tz, double x_rot, 
 ***************************************************************************/
 
 void	CMatrix::DoTransformation(double *x1, double *y1, double *z1, double x, double y, double z)
-
     {
     VECTOR	w;
 

@@ -210,9 +210,14 @@ void	ProcessKeys(HWND hwnd, WPARAM wParam)
 	    break;
 	
 	case '3': 
-	    SendMessage (hwnd, WM_COMMAND, IDM_3D, 0L);
+	    if (GetKeyState(VK_SHIFT) < 0)
+		SendMessage(hwnd, WM_COMMAND, IDM_LIGHTING_CONTROL, 0L);	// 3D rotation and lighting control
+	    else if (GetKeyState(VK_CONTROL) < 0)
+		SendMessage(hwnd, WM_COMMAND, IDM_3D_PARAM_ANIM, 0L);		// 3D rotation and lighting animation
+	    else
+		SendMessage (hwnd, WM_COMMAND, IDM_3D, 0L);
 	    break;
-    	
+   	
 	case 'A':					 
 //	    if (GetKeyState(VK_SHIFT) < 0)
 //		SendMessage(hwnd, WM_COMMAND, IDM_SHOWOSCALLAXES, 0L);		// Show oscillators for all axes

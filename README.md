@@ -1,6 +1,6 @@
 # ManpWIN
 
-ManpWIN is a Windows fractal exploration and rendering application featuring advanced Mandelbrot and related fractal techniques including perturbation theory, optional Bilinear Approximation (BLA) acceleration, high-precision arithmetic, slope rendering, and a multithreaded formula parser.
+ManpWIN is a Windows fractal exploration and rendering application supporting a wide range of two-dimensional and three-dimensional fractals, from extreme Mandelbrot deep zooms and complex dynamical systems to geometric and recursive constructions. It features perturbation theory, optional Bilinear Approximation (BLA) acceleration, high-precision arithmetic, slope rendering, and a multithreaded formula parser.
 
 The project combines decades of fractal development with a modern CMake-based build system, providing a powerful platform for both visual exploration and mathematical research into deep-zoom fractals and experimental formulae.
 
@@ -8,77 +8,73 @@ This repository contains a fully reproducible CMake-based build system supportin
 
 ---
 
-## Version 4.06a
+## Version 4.07
 
-ManpWIN 4.06a expands the collection of fractal families, adds new Rings
-rendering and colouring options, and improves precision, multithreaded MPFR
-stability, Fractint compatibility, and documentation.
+ManpWIN 4.07 significantly expands fractal exploration with Quasi-Fuchsian and Kleinian limit sets, Doyle Spirals, and 27 three-dimensional recursive construction subtypes. It also introduces interactive 3D viewing, configurable lighting, perspective projection, and enhanced animation for the Menger Sponge family.
 
 ---
 
-## Recent Improvements (4.06a)
+## Recent Improvements (4.07)
 
-### New and Extended Fractals
+### Quasi-Fuchsian and Kleinian Fractals
 
-* Added five classic Fractint fractal types: Halley, Julibrot, Tim's Error, Icons3D, and DivideBrot5.
-* Completed the basic Julibrot implementation for powers up to 20, with power-dependent defaults and a colour/greyscale toggle. Some higher-power starting values may still benefit from refinement.
-* Added Paul Bourke-inspired Rings and expanded it into a family of 16 rational fractal subtypes, each with appropriate parameters and starting views.
-* Extended templated arithmetic to Phoenix, Complex Phoenix, Mandel Phoenix, Barnsley, Tetration, Kleinian, and other fractal families, improving support for higher-precision calculations.
+* Added Kleinian and Quasi-Fuchsian limit sets using adaptive depth-first traversal of Möbius transformations.
+* Added colour splitting, multiple colour modes, and selectable rendering methods.
+* Improved fine-detail rendering, performance, progress reporting, and support for unlimited node processing.
+* Expanded the default fractal database and corrected a longstanding Apollonian IFS orbit-update and colouring fault that caused stray pixels.
 
-### Rings Rendering and Colouring
+### Doyle Spirals and Enhanced Circle Rendering
 
-* Added experimental Four Corner orbit-separation rendering.
-* Added five colouring selections: Normal, Orbit Sum, Orbit Sum Contours, Orbit Trap, and Convergence.
-* Extended Rings colour measurements and rendering to double, double-double (DD), and quad-double (QD) arithmetic.
-* Unified Rings iteration and colour processing, and fixed a NULL parameter-name crash in the Status Information dialogue.
-* Added dedicated Rings help, updated the Fractal Types and Fractint help pages, and refreshed the CHM contents and index.
+* Added Doyle Spirals with 15 rendering modes covering circles, hexagons, and soap bubbles.
+* Introduced outline, filled, classic 3D, glossy colour, and silver rendering, with configurable lighting, specular highlights, and two-bubble rendering.
+* Extended enhanced circle rendering to Apollonian Circles and Circles Fractal.
 
-### Arithmetic, Performance, and Reliability
+### Menger Sponges and Recursive 3D Constructions
 
-* Greatly improved Tetration performance and introduced fractal-specific precision cutovers. Very large intermediate values remain a limitation in some configurations.
-* Rebuilt GMP/MPFR using a thread-safe MPFR configuration with thread-local storage support; removed the obsolete BigTrig implementation in favour of native MPFR functions.
-* Improved DD/QD handling of complex logarithms, trigonometry, and singularities, including repairs to Tierazon 48.
-* Improved Fractint fractal testing at higher precision and extended handling of rotation parameters in PAR files.
-* Cleaned up superseded Kleinian and Tetration implementations and verified both Debug and Release CMake builds.
+* Added 27 three-dimensional fractal subtypes, including classical sponges, all five Platonic solids, crystal formations, spherical constructions, and recursive cubic structures.
+* Implemented memory-efficient recursive geometry generation with Z-buffer hidden-surface removal.
+* Added Generalised Recursive Construction with eight selectable geometric primitives, thirteen child arrangements, and configurable central object rules, scaling, and spacing.
+* Added Rotated and Curved Spiral Constructions with individual primitive rotation, surface curvature, and connecting rods.
+* Implemented five selectable colour modes across all 27 subtypes, including palette-based colouring and a twelve-colour construction palette.
+
+### Interactive 3D Viewing and Animation
+
+* Added interactive rotation and lighting controls with live fractal previews, automatic scaling, and adjustable preview depth.
+* Added mouse-controlled rotation about all three axes, perspective projection, and configurable main, ambient, and fill lighting.
+* Introduced a reusable 3D transformation and lighting structure independent of ordinary fractal parameters, providing a foundation for future support of other fractal families.
+* Extended PAR file support to preserve rotation, lighting, and perspective settings.
+* Added 3D parameter animation of rotation, lighting, perspective, and recursion depth.
+
+These interactive 3D viewing and animation capabilities are currently available for all 27 Menger Sponge subtypes.
+
+### Corrections and General Improvements
+
+* Corrected incorrect degree parameter assignments in several Tierazon fractals.
+* Fixed incorrect parameter names in parameter animation dialogues and corrected animation restart handling when starting from a non-zero frame.
+* Improved status reporting, colour control, and rendering efficiency.
+* Expanded the help system with new fractal documentation, illustrations, parameter descriptions, and updated acknowledgments.
 
 ---
 
-## Previous Release Highlights (4.06)
+## Previous Release Highlights
 
-ManpWIN 4.06 introduced Inverse Julia for powers 2–20, an expanded transformation
-system, and major improvements to Fractint PAR compatibility, rendering, and
-reliability.
+### Version 4.06a
 
-* Added a new Inverse Julia implementation supporting powers from 2 through 20
-* Added Breadth First, Depth First, Random Walk, and Random Run generation methods
-* Added Inverse Julia animation across all supported powers
-* Added Real-Time Inverse Julia exploration for Mandelbrot and Power fractals
-* Added support for rotated source views and improved coordinate handling
-* Restores the original Mandelbrot or Power fractal after an Inverse Julia animation
-* Added progress reporting, cancellation, and safeguards against runaway calculations
-* Improved compatibility with Fractint `julia_inverse` and `miim=` parameters
-* Added a dedicated Fractal Transformations system separate from ordinary Fractal Options
-* Added multiple coordinate systems and standard geometric transformations
-* Added Affine transformations with scaling, stretching, shearing, reflection, rotation, and translation
-* Added Möbius, Joukowski, and Twist transformations
-* Improved arbitrary-angle and quarter-turn rotation handling
-* Improved rotated zoom-in and zoom-out behaviour
-* Added transformation persistence in parameter files
-* Greatly improved Fractint viewport interpretation
-* Added support for six-corner geometry, rotation, skew, stretched axes, and horizontal magnification
-* Improved loading of rotated and transformed Fractint views
-* Restored the historical Fractint default inside colour for imported PAR files
-* Corrected logmap and potential colouring interactions with filters and inside colours
-* Improved symmetry and block plotting for affected Fractint examples
-* Repaired a number of long-standing compatibility problems in individual PAR examples
-* Improved Inverse Julia compatibility for examples including SeaHorse and SeaShell
-* Added Magnet 1 and Magnet 2 support including finite-attractor handling
-* Added TieraZon Blob / Convergence bailout behaviour
-* Corrected Frothy Basin colouring so valid palette indices are preserved
-* Increased IFS point-generation density, restoring detail in examples such as Autumn
-* Fixed several long-standing rendering defects affecting legacy fractals
-* Improved status information and rendering progress reporting
-* Improved cancellation and loop protection for long-running calculations
+* Added five classic Fractint fractal types: Halley, Julibrot, Tim's Error, Icons3D, and DivideBrot5, including Julibrot support for powers up to 20.
+* Introduced the sixteen-member Rings family with five colouring selections and experimental Four Corner rendering, and extended high-precision rendering support.
+* Rebuilt GMP/MPFR with thread-safe MPFR and replaced BigTrig with native MPFR functions.
+* Extended templated arithmetic, improved DD/QD numerical handling, accelerated Tetration, and introduced fractal-specific precision cutovers.
+* Improved Fractint PAR compatibility, documentation, and build reliability.
+
+### Version 4.06
+
+* Added Inverse Julia for powers 2–20 with Breadth First, Depth First, Random Walk, and Random Run methods, animation, and real-time exploration for Mandelbrot and Power fractals.
+* Introduced dedicated fractal transformations, including coordinate-system, affine, Möbius, Joukowski, and Twist transformations.
+* Improved rotated zooming, parameter persistence, and Fractint six-corner geometry, rotation, skew, and horizontal magnification.
+* Improved Fractint compatibility, palette and filter handling, symmetry, and rendering of legacy fractals, including Magnet, Frothy Basin, and IFS examples.
+* Improved progress reporting, cancellation, and safeguards against runaway calculations.
+
+For the full revision history, see [Revision History](HTMLHelp/html/manp7qy8.htm).
 
 ---
 
@@ -101,6 +97,9 @@ reliability.
 * TieraZon and Flarium orbit-based colouring filters
 * Clouds orbit-density rendering with greyscale and palette-based display modes
 * Rings Orbit Sum, Contours, Orbit Trap, Convergence, and experimental Four Corner rendering
+* Quasi-Fuchsian and Kleinian limit sets with depth-first traversal and multiple colour modes
+* Doyle Spirals and enhanced circle, hexagon, and soap-bubble rendering
+* Menger Sponges and recursive 3D constructions with interactive rotation, lighting, perspective, and animation
 
 ---
 
@@ -112,6 +111,8 @@ ManpWIN is designed for both visual exploration and mathematical experimentation
 - Perturbation-based extreme scale rendering
 - Investigation of orbit behaviour and numerical stability
 - Custom formula experimentation via VM-based parser
+- Exploration of Kleinian limit sets and spiral geometry
+- Interactive exploration and animation of recursive 3D constructions
 - Educational demonstrations of fractal dynamics
 
 ---
@@ -152,6 +153,7 @@ ManpWIN has reached a stable and reproducible build state with a fully functiona
 - ✔ Verified extreme deep zoom rendering using perturbation theory and high-precision arithmetic
 - ✔ Ongoing collaboration and interest from the mathematical community
 - ✔ Improved numerical stability across multiple arithmetic types (MPFR, DD, QD)
+- ✔ Interactive 3D viewing and animation for all 27 Menger Sponge subtypes
 
 ---
 
@@ -340,6 +342,14 @@ A chronological record of major battles during the ManpWIN modernisation.
 - 🛠 Tierazon 48 rescued — improved DD/QD complex logarithms and singularity handling
 - 📚 Rings documentation — new help topic, updated Contents and Index, and corrected the Status dialogue crash
 - 🏗 CMake cleanup — retired obsolete implementations and verified Debug and Release builds
+- 🌀 Kleinian expedition — explored Quasi-Fuchsian limit sets with adaptive depth-first traversal and colour splitting
+- 🫧 Doyle Spiral workshop — brought circles, hexagons, and soap bubbles to life with enhanced lighting and rendering
+- 🧊 Menger construction workshop — built 27 recursive 3D subtypes with memory-efficient geometry and Z-buffer rendering
+- 🧩 Generalised geometry — introduced selectable primitives, child arrangements, and rotated and curved spiral constructions
+- 💡 Interactive 3D adventure — added live previews, mouse rotation, perspective, and configurable lighting
+- 🎞 3D animation — preserved viewing settings in PAR files and animated rotation, lighting, perspective, and recursion depth
+- 🐛 Animation repairs — corrected parameter names, non-zero starting-frame handling, and Tierazon degree assignments
+- 📚 Documentation expedition — added Quasi-Fuchsian, Doyle Spiral, and Menger Sponge help and refreshed the help system
 
 ---
 
@@ -384,3 +394,17 @@ A key goal of the modernisation effort is reproducibility:
 </td>
 </tr>
 </table>
+---
+
+## 🐉 The ManpWIN Workshop
+
+![The ManpWIN Workshop](Docs/images/ManpWINWorkshop.jpg)
+
+*Where mathematics, curiosity, creativity and a healthy
+sense of humour come together.*
+
+*LionHeart and Chatty — System Engineers, the little dragons —
+Workshop Engineers, and FireEater — Quality Manager.*
+
+*No dragons were harmed during the development of ManpWIN.
+An alarming quantity of chocolate, however, has disappeared.*

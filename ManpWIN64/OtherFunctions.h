@@ -75,6 +75,7 @@ class COtherFunctions
 	int	InitOtherFunctions(WORD type, int subtypeIn, HWND hwndIn, CTrueCol *TrueColIn, CDib *DibIn, char *AntStatusIn, struct __timeb64 FrameEndIn, struct __timeb64 FrameStartIn, double mandel_widthIn,
 		double horIn, double vertIn, double ScreenRatioIn, int *totpassesIn, int *curpassIn, int user_dataIn(HWND hwnd), int CoordSystemIn, int xAxisIn, int yAxisIn, int zAxisIn, double param[]);
 	int	RunOtherFunctions(WORD type, BYTE *SpecialFlag, long *iteration, int xdots, int ydots, double param[], long threshold, int rotate(int dir));
+	void	GetMengerPreviewRGB(DWORD colour, RGBTRIPLE *rgb) { Plot.GetRGB(colour, rgb); }
 
 	// stuff for Triangles
 	void	GetExpandPalette(BOOL);		// spread colours across palette
@@ -236,6 +237,12 @@ class COtherFunctions
 	int	Passes = 10;
 	int	FilledCircle = 1;		// 1 = filled, 2 = unfilled, 3 = 3D
 
+	// stuff for Doyle Spirals
+	int	RunDoyleSpirals();
+
+	// stuff for MengerSponges
+	int	RunMengerSponge();
+
 	// stuff for Sierpinski Flowers
 	int	DoSierpinskiFlower();
 
@@ -247,8 +254,14 @@ class COtherFunctions
 	int	lo;
 	int	CircleSize;
 
-	// stuff for Apollonian Circles
-//	int	DoApolloniusIFS();
+	// stuff for QuasiFuchsian fractals
+	int	RunQuasiFuchsian();
+	int	RunApollonianIFS();
+	int	RunQuasiFuchsianDFS();
+	int	RunKleinianDFS();
+#ifdef STOCHASTIC
+	int	RunKleinianStochastic();
+#endif
 
 	// stuff for geometry
 	int	DoGeometry();

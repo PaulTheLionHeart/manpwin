@@ -148,11 +148,9 @@ int	CPreview::Preview(HWND hwnd)
     if (!OpenDlgFlag)
 	return 0;
     hdc = GetDC(hwnd);
-    StretchDIBits (hdc, HorOffset, VertOffset, 
-		    PreviewWidth, PreviewHeight, 0, 0, PreviewWidth, PreviewHeight,
-		    (LPSTR)PreviewDib.DibPixels.data(), (LPBITMAPINFO)PreviewDib.pDibInf, DIB_PAL_COLORS, SRCCOPY);
+    StretchDIBits (hdc, HorOffset, VertOffset, PreviewWidth, PreviewHeight, 0, 0, PreviewWidth, PreviewHeight, (LPSTR)PreviewDib.DibPixels.data(), (LPBITMAPINFO)PreviewDib.pDibInf, DIB_PAL_COLORS, SRCCOPY);
+    ReleaseDC(hwnd, hdc);
     ShowWindow (hwnd, SW_SHOWNORMAL);
-
     return 0;
     }
 

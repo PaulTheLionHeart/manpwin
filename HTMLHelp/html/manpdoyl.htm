@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Doyle Spirals</title>
+<style>
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background-color: #000;
+    color: #ddd;
+    margin: 20px;
+    max-width: 1000px;
+    line-height: 1.6;
+}
+h1 { color: #ffd700; margin-bottom: 10px; font-size: 32px; }
+h2 { color: #4fd1ff; margin-top: 25px; }
+h3 { color: #88ff66; }
+h4 { color: #99ddff; font-weight: normal; }
+a { color: #66ccff; text-decoration: underline; }
+a:hover { color: #00ffff; }
+ul, ol { margin-left: 40px; }
+code { color: #f0d996; }
+table { border-collapse: collapse; width: 100%; margin: 12px 0 20px; }
+th, td { border: 1px solid #444; padding: 8px 12px; text-align: left; vertical-align: top; }
+th { color: #ffd700; background: #181818; }
+hr { border: none; border-top: 1px solid #444; margin-top: 30px; margin-bottom: 10px; width: 100%; }
+footer { text-align: center; font-size: 8pt; color: #666; }
+</style>
+</head><body>
+<h1>Doyle Spirals</h1>
+<p>Doyle spirals are arrangements of tangent circles in a hexagonal packing, with circle sizes changing geometrically along spiral paths. ManpWIN can display these constructions as circles, hexagons or soap-bubble-like cells. Circle inversion provides an alternative view of the same underlying packing.</p>
+<h2>Examples</h2>
+<table style="table-layout:fixed;">
+<tr><td style="text-align:center; padding:4px;"><img src="../images/Doyle1.png" alt="Outlined circles" width="100%"><br>Outlined circles</td><td style="text-align:center; padding:4px;"><img src="../images/Doyle2.png" alt="Shaded hexagons" width="100%"><br>Shaded hexagons</td></tr>
+<tr><td colspan="2" style="text-align:center; padding:4px;"><img src="../images/Doyle3.png" alt="Glossy soap bubbles" width="50%"><br>Glossy soap bubbles</td></tr>
+</table>
+<h2>Rendering Modes</h2>
+<p>There are 15 rendering modes, arranged in three groups. Each group provides five different finishes.</p>
+<table><tr><th>Appearance</th><th>Circles</th><th>Hexagons</th><th>Bubbles</th></tr>
+<tr><td>Outline</td><td>0</td><td>5</td><td>10</td></tr>
+<tr><td>Filled</td><td>1</td><td>6</td><td>11</td></tr>
+<tr><td>Classic 3D shading</td><td>2</td><td>7</td><td>12</td></tr>
+<tr><td>Glossy 3D colour</td><td>3</td><td>8</td><td>13</td></tr>
+<tr><td>Glossy silver</td><td>4</td><td>9</td><td>14</td></tr>
+</table>
+<p>Circle and hexagon modes draw individual shapes. Bubble modes determine which cell owns each pixel, allowing adjacent bubbles to meet without a black dividing seam in filled modes. The glossy modes add specular highlights, and the silver modes use grey tones instead of the original palette hues.</p>
+<h2>Parameters</h2>
+<table><tr><th>Parameter</th><th>Default</th><th>Meaning</th></tr>
+<tr><td>Spiral parameter P</td><td>7</td><td>Integer controlling the spiral packing geometry.</td></tr>
+<tr><td>Spiral parameter Q</td><td>25</td><td>Second integer controlling the spiral packing geometry. Vary P and Q to explore different spiral arrangements.</td></tr>
+<tr><td>Extent: Number of rows either side of centre</td><td>30</td><td>Controls how far the packing is generated. Increasing this value may reveal more circles but requires more processing.</td></tr>
+<tr><td>Rendering mode</td><td>0</td><td>Select a mode from 0 to 14 (see table above).</td></tr>
+<tr><td>Inversion (0=Off, 1=On)</td><td>1</td><td>0 = original packing; 1 = circle inversion.</td></tr>
+<tr><td>Light horizontal direction</td><td>-0.45</td><td>Horizontal component of the light direction.</td></tr>
+<tr><td>Light vertical direction</td><td>-0.55</td><td>Vertical component of the light direction.</td></tr>
+<tr><td>Ambient illumination</td><td>0.22</td><td>Background illumination, from 0 to 1.</td></tr>
+<tr><td>Gloss shininess</td><td>48</td><td>Controls the concentration of glossy highlights. Larger values give narrower highlights.</td></tr>
+<tr><td>Specular strength</td><td>0.75</td><td>Controls the intensity of glossy highlights.</td></tr>
+</table>
+<h2>Inversion and Lighting</h2>
+<p>Inversion transforms the circle packing using a fixed inversion circle centred at (0.5, 0) with radius 1. Try switching inversion off and on to compare the resulting spiral patterns.</p>
+<p>The configurable lighting and gloss parameters are used by the glossy colour and silver modes (3, 4, 8, 9, 13 and 14). The classic 3D modes remain available for comparison. Adjust ambient illumination to lighten darker areas and vary the light direction to move the highlights.</p>
+<p>The shared circle plotting routines also provide enhanced rendering options for Apollonian Circles and Circles Fractal.</p>
+<h2>Acknowledgments</h2>
+<p>Thanks to Jos Leys for his description of the Doyle spiral equations and Robin Houston for the numerical approach used in the construction.</p>
+<h2>Related Topics</h2>
+<ul><li><a href="manp7vow.htm">Fractal Types Supported</a></li></ul>
+<hr>
+<footer>ManpWIN Help &copy; December 2026</footer>
+</body></html>

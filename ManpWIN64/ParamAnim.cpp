@@ -1,5 +1,5 @@
 /*
-   CURLICUES.CPP - a module for Fractals by Dr. M. Ecker
+   ParamAnim.cpp - a module for animating parameters
    Thanks to Marcus Rezende 
 
    Written in Microsoft Visual C++ by Paul de Leeuw.
@@ -49,10 +49,27 @@ static	int	ParamNumber = 0;
 static	int	frames = 100;
 
 /**************************************************************************
+    Determine whether the current fractal supports the common
+    3D rotation, lighting and perspective structure.
+**************************************************************************/
+
+bool CManp::Supports3DTransformation(void)
+    {
+    switch (type)
+	{
+	case MENGER:
+	    return true;
+
+	default:
+	    return false;
+	}
+    }
+
+/**************************************************************************
 	Parameter script generator
 **************************************************************************/
 
-int	CManp::GenParameterScript(HWND hwnd, char *filename) 
+int	CManp::GenParameterScript(HWND hwnd, char *filename, bool Anim3D)
     {
     int		i, k;
     char	s[120];
@@ -88,7 +105,7 @@ int	CManp::GenParameterScript(HWND hwnd, char *filename)
 	fprintf(out, " -c%.24f,%.24f,%.24g\n", gManp->hor, gManp->vert, gManp->mandel_width);
 //	fprintf(out, " -c%24.24f,%24.24f,%24.24g\n", gManp->hor, gManp->vert, gManp->mandel_width);
 
-    fprintf(out, "Parameter Animation: %10.10f %10.10f %d %d %d\n", StartRate, EndRate, frames, ParamNumber, Return2Start);
+    fprintf(out, "Parameter Animation: %10.10f %10.10f %d %d %d\n", StartRate, EndRate, frames, ParamNumber + (Anim3D ? 20 : 0), Return2Start);
     fprintf(out, "Palette=\n");
     for (i = 0, k = 0; i < threshold; i++, k++)
 	{
@@ -122,10 +139,13 @@ INT_PTR CALLBACK ParamAnimDlg (HWND hDlg, UINT message, WPARAM wParam, LPARAM lP
      int		i;
      static	int	NumParams;
      static	int	NumVariables;
+     static	bool	Anim3D;
 
      switch (message)
 	  {
 	  case WM_INITDIALOG:
+	        Anim3D = (lParam == 1);
+		gManp->RebuildFractalMetadata(gManp->type, gManp->subtype);
 		hCtrl = GetDlgItem (hDlg, IDC_SHOWPALETTE);
 		SendMessage(hCtrl, BM_SETCHECK, gManp->TrueCol.ScriptPaletteFlag, 0L);
 		hCtrl = GetDlgItem (hDlg, IDC_STARTNOW);
@@ -137,99 +157,150 @@ INT_PTR CALLBACK ParamAnimDlg (HWND hDlg, UINT message, WPARAM wParam, LPARAM lP
 		SAFE_SPRINTF(TempStr, "%.12f", EndRate);
 		SetDlgItemText(hDlg, IDC_RATE_END, TempStr);
 		SetDlgItemInt(hDlg, IDC_PARAM_NUM, ParamNumber, TRUE);
-		// Oscillator-family layout:
-		// param[0..9]   = formula constants
-		// param[10..19] = state variables / dimensions
-		// These are displayed as two separate groups of NUMPARAM controls.
-		switch (gManp->type)
+		// The parameter animation dialogue supports two independent modes:
+		//
+		// Ordinary parameter animation:
+		//     Display the fractal-specific parameters and variables.
+		//     Values are stored in param[] or rqlim (Bailout).
+		//
+		// 3D parameter animation:
+		//     Reuse the same dialogue controls for rotation, lighting,
+		//     perspective and recursion depth.
+		//     Values are accessed through Get3DAnimParam().
+		//
+		//     Dialogue parameters 0..10 map to script parameters 20..30.
+		//     These are logical animation identifiers, NOT param[] indices.
+		//
+		// The two initialisation paths are mutually exclusive.
+		if (Anim3D)
 		    {
-		    case OSCILLATORS:
-		    case FRACTALMAPS:
-		    case SPROTTMAPS:
-		    case SURFACES:
-		    case KNOTS:
-		    case CURVES:
-		        DatabasePtr = gManp->OscProcess.LoadDatabasePointer(gManp->type, gManp->subtype);
-			if (gManp->type == OSCILLATORS)
-			    SetWindowText (hDlg, "Select Chaotic Oscillator Parameters");
-			else if (gManp->type == FRACTALMAPS)
-			    SetWindowText(hDlg, "Select Fractal Map Parameters");
-			else if (gManp->type == SPROTTMAPS)
-			    SetWindowText(hDlg, "Select Sprott Fractal Map Parameters");
-			else  if (gManp->type == SURFACES)
-			    SetWindowText (hDlg, "Select Surface Parameters");
-			else  if (gManp->type == KNOTS)
-			    SetWindowText (hDlg, "Select Knot Parameters");
-			else  if (gManp->type == CURVES)
-			    SetWindowText (hDlg, "Select Knot Parameters");
+		    static const char *ParamNames[] =
+			{
+			"X Rotation",
+			"Y Rotation",
+			"Z Rotation",
+			"Main Light Azimuth",
+			"Main Light Elevation",
+			"Ambient Intensity",
+			"Diffuse Intensity",
+			"Fill Light Azimuth",
+			"Fill Light Intensity",
+			"Perspective"
+			};
 
-			NumParams = DatabasePtr->numparams;
-			for (i = 0; i < NumParams && i < NUMPARAM; i++)
-			    {
-			    SAFE_SPRINTF(s[i], "%g", DatabasePtr->paramvalue[i]);
-			    SetDlgItemText(hDlg, ID_FRACPARTX1 + i, DatabasePtr->paramname[i]);
-			    SetDlgItemText(hDlg, ID_FRACPARAM1 + i, s[i]);
-			    }
-			for (i = NumParams; i < NUMPARAM; i++)
-			    SetDlgItemText(hDlg, ID_FRACPARTX1 + i, "     N/A");
-			NumVariables = DatabasePtr->numvariables;
-			for (i = 0; i < NumVariables && i < NUMPARAM; i++)
-			    {
-			    SAFE_SPRINTF(s[i], "%f", DatabasePtr->variablevalue[i]);
-			    SetDlgItemText(hDlg, ID_FRACVARTX01 + i, DatabasePtr->variablename[i]);
-			    SetDlgItemText(hDlg, ID_FRACVAR01 + i, s[i]);
-			    }
-			for (i = NumVariables; i < NUMPARAM; i++)
-			    SetDlgItemText(hDlg, ID_FRACVARTX01 + i, "     N/A");
-			break;
-			// IMPORTANT:
-			// ID_FRACPARAM16 is used as the physical edit control for the Bailout
-			// pseudo-parameter in the parameter-animation dialog.
-			//
-			// This does NOT correspond to gManp->param[15].
-			// gManp->param[15] is reserved for PrePaletteColour.
-			//
-			// Logical animation numbering:
-			//   Ordinary Pixel fractals: ParamNumber 10 = Bailout
-			//   Perturbation/Slope:      ParamNumber 15 = Bailout
-			//
-			// The actual bailout value is stored in gManp->rqlim.
-		    case SLOPEFORWARDDIFF:
-		    case SLOPEDERIVATIVE:
-		    case PERTURBATION:
-			if (gManp->type == SLOPEFORWARDDIFF || gManp->type == SLOPEDERIVATIVE || gManp->type == PERTURBATION)
-			    {
-			    if (gManp->type == SLOPEFORWARDDIFF)
-				NumParams = SlopeFwdDiffSpecific[gManp->subtype].numparams;
-			    else if (gManp->type == SLOPEDERIVATIVE)
-				NumParams = SlopeDerivSpecific[gManp->subtype].numparams;
-			    else if (gManp->type == PERTURBATION)
-				NumParams = PerturbationSpecific[gManp->subtype].numparams;
-			    for (i = 0; i < NumParams && i < NUMSLOPEPARAM - 1; i++)	// NUMSLOPEPARAM  - 1 because param[15] is reserved for start colour
+		    SetWindowText(hDlg, "Select 3D Animation Parameters");
+
+		    NumParams = 10;
+		    NumVariables = 0;
+
+		    for (i = 0; i < NumParams; i++)
+			{
+			SAFE_SPRINTF(s[i], "%g", *gManp->Get3DAnimParam(20 + i));
+			SetDlgItemText(hDlg, ID_FRACPARTX1 + i, ParamNames[i]);
+			SetDlgItemText(hDlg, ID_FRACPARAM1 + i, s[i]);
+			}
+
+		    SetDlgItemText(hDlg, IDC_ANIM_BAILOUT_LABEL, "Recursion Depth");
+		    SAFE_SPRINTF(s[15], "%g", *gManp->Get3DAnimParam(30));
+		    SetDlgItemText(hDlg, ID_FRACPARAM16, s[15]);
+		    }
+		else
+		    {
+		    // Ordinary parameter animation: select the appropriate parameter layout for the current fractal family.
+		    switch (gManp->type)
+			{
+			// Oscillator-family layout:
+			// param[0..9]   = formula constants
+			// param[10..19] = state variables / dimensions
+			// These are displayed as two separate groups of NUMPARAM controls.
+			case OSCILLATORS:
+			case FRACTALMAPS:
+			case SPROTTMAPS:
+			case SURFACES:
+			case KNOTS:
+			case CURVES:
+			    DatabasePtr = gManp->OscProcess.LoadDatabasePointer(gManp->type, gManp->subtype);
+			    if (gManp->type == OSCILLATORS)
+				SetWindowText (hDlg, "Select Chaotic Oscillator Parameters");
+			    else if (gManp->type == FRACTALMAPS)
+				SetWindowText(hDlg, "Select Fractal Map Parameters");
+			    else if (gManp->type == SPROTTMAPS)
+				SetWindowText(hDlg, "Select Sprott Fractal Map Parameters");
+			    else  if (gManp->type == SURFACES)
+				SetWindowText (hDlg, "Select Surface Parameters");
+			    else  if (gManp->type == KNOTS)
+				SetWindowText (hDlg, "Select Knot Parameters");
+			    else  if (gManp->type == CURVES)
+				SetWindowText (hDlg, "Select Knot Parameters");
+
+			    NumParams = DatabasePtr->numparams;
+			    for (i = 0; i < NumParams && i < NUMPARAM; i++)
+				{
+				SAFE_SPRINTF(s[i], "%g", DatabasePtr->paramvalue[i]);
+				SetDlgItemText(hDlg, ID_FRACPARTX1 + i, DatabasePtr->paramname[i]);
+				SetDlgItemText(hDlg, ID_FRACPARAM1 + i, s[i]);
+				}
+			    for (i = NumParams; i < NUMPARAM; i++)
+				SetDlgItemText(hDlg, ID_FRACPARTX1 + i, "     N/A");
+			    NumVariables = DatabasePtr->numvariables;
+			    for (i = 0; i < NumVariables && i < NUMPARAM; i++)
+				{
+				SAFE_SPRINTF(s[i], "%f", DatabasePtr->variablevalue[i]);
+				SetDlgItemText(hDlg, ID_FRACVARTX01 + i, DatabasePtr->variablename[i]);
+				SetDlgItemText(hDlg, ID_FRACVAR01 + i, s[i]);
+				}
+			    for (i = NumVariables; i < NUMPARAM; i++)
+				SetDlgItemText(hDlg, ID_FRACVARTX01 + i, "     N/A");
+			    break;
+			    // IMPORTANT:
+			    // ID_FRACPARAM16 is used as the physical edit control for the Bailout
+			    // pseudo-parameter in the parameter-animation dialog.
+			    //
+			    // This does NOT correspond to gManp->param[15].
+			    // gManp->param[15] is reserved for PrePaletteColour.
+			    //
+			    // Logical animation numbering:
+			    //   Ordinary Pixel fractals: ParamNumber 10 = Bailout
+			    //   Perturbation/Slope:      ParamNumber 15 = Bailout
+			    //
+			    // The actual bailout value is stored in gManp->rqlim.
+			case SLOPEFORWARDDIFF:
+			case SLOPEDERIVATIVE:
+			case PERTURBATION:
+			    if (gManp->type == SLOPEFORWARDDIFF || gManp->type == SLOPEDERIVATIVE || gManp->type == PERTURBATION)
+				{
+				if (gManp->type == SLOPEFORWARDDIFF)
+				    NumParams = SlopeFwdDiffSpecific[gManp->subtype].numparams;
+				else if (gManp->type == SLOPEDERIVATIVE)
+				    NumParams = SlopeDerivSpecific[gManp->subtype].numparams;
+				else if (gManp->type == PERTURBATION)
+				    NumParams = PerturbationSpecific[gManp->subtype].numparams;
+				for (i = 0; i < NumParams && i < NUMSLOPEPARAM - 1; i++)	// NUMSLOPEPARAM  - 1 because param[15] is reserved for start colour
+				    {
+				    SAFE_SPRINTF(s[i], "%g", *gManp->Fractal.ParamValue[i]);
+				    SetDlgItemText(hDlg, ID_FRACPARTX1 + i, gManp->Fractal.ParamName[i]);
+				    SetDlgItemText(hDlg, ID_FRACPARAM1 + i, s[i]);
+				    }
+				for (i = NumParams; i < NUMSLOPEPARAM - 1; i++)	// NUMSLOPEPARAM  - 1 because param[15] is reserved for start colour
+				    SetDlgItemText(hDlg, ID_FRACPARTX1 + i, "     N/A");
+				SAFE_SPRINTF(s[15], "%f", gManp->rqlim);
+				SetDlgItemText(hDlg, ID_FRACPARAM16, s[15]);
+				}
+			    break;
+			default:
+			    NumParams = gManp->Fractal.NumParam;
+			    for (i = 0; i < NumParams && i < NUMPARAM; i++)
 				{
 				SAFE_SPRINTF(s[i], "%g", *gManp->Fractal.ParamValue[i]);
 				SetDlgItemText(hDlg, ID_FRACPARTX1 + i, gManp->Fractal.ParamName[i]);
 				SetDlgItemText(hDlg, ID_FRACPARAM1 + i, s[i]);
 				}
-			    for (i = NumParams; i < NUMSLOPEPARAM - 1; i++)	// NUMSLOPEPARAM  - 1 because param[15] is reserved for start colour
+			    for (i = NumParams; i < NUMPARAM; i++)
 				SetDlgItemText(hDlg, ID_FRACPARTX1 + i, "     N/A");
 			    SAFE_SPRINTF(s[15], "%f", gManp->rqlim);
 			    SetDlgItemText(hDlg, ID_FRACPARAM16, s[15]);
-			    }
-			break;
-		    default:
-			NumParams = fractalspecific[gManp->type].numparams;
-			for (i = 0; i < NumParams && i < NUMPARAM; i++)
-			    {
-			    SAFE_SPRINTF(s[i], "%g", *gManp->Fractal.ParamValue[i]);
-			    SetDlgItemText(hDlg, ID_FRACPARTX1 + i, gManp->Fractal.ParamName[i]);
-			    SetDlgItemText(hDlg, ID_FRACPARAM1 + i, s[i]);
-			    }
-			for (i = NumParams; i < NUMPARAM; i++)
-			    SetDlgItemText(hDlg, ID_FRACPARTX1 + i, "     N/A");
-			SAFE_SPRINTF(s[15], "%f", gManp->rqlim);
-			SetDlgItemText(hDlg, ID_FRACPARAM16, s[15]);
-			break;
+			    break;
+			}
 		    }
 
 		SetUpFilename(ScriptFileName, "sci", "Param");
@@ -314,35 +385,57 @@ INT_PTR CALLBACK ParamAnimDlg (HWND hDlg, UINT message, WPARAM wParam, LPARAM lP
 			GetDlgItemText(hDlg, IDC_RATE_END, EndRateStr, MAX_PATH);
 			sscanf(EndRateStr, "%lf", &EndRate);
 
-			int MaxEditableParams;
-
-			if (gManp->type == SLOPEFORWARDDIFF || gManp->type == SLOPEDERIVATIVE || gManp->type == PERTURBATION)
-			    MaxEditableParams = NUMSLOPEPARAM - 1;			// param[15] is reserved for start colour
-			else
-			    MaxEditableParams = NUMPARAM;
-
-			for (i = 0; i < NumParams && i < MaxEditableParams; i++)	// pick up any changes to the initial parameter values
+			if (Anim3D)
 			    {
-			    GetDlgItemText(hDlg, ID_FRACPARAM1 + i, s[i], 100);
-			    gManp->param[i] = atof(s[i]);
-			    }
-
-			// Bailout pseudo-parameter.  s[15] is only a text buffer for
-			// ID_FRACPARAM16; it is unrelated to gManp->param[15].
-			GetDlgItemText(hDlg, ID_FRACPARAM16, s[15], 100);
-			gManp->rqlim = atof(s[15]);
-			if (gManp->type == OSCILLATORS || gManp->type == FRACTALMAPS || gManp->type == SPROTTMAPS || gManp->type == SURFACES || gManp->type == KNOTS || gManp->type == CURVES)
-			    {
-			    for (i = 0; i < NumVariables && i < NUMPARAM; i++)	// pick up any changes to the initial variable values
+			    for (i = 0; i < 10; i++)
 				{
-				GetDlgItemText(hDlg, ID_FRACVAR01 + i, s[i], 100);
-				gManp->param[i + NUMPARAM] = atof(s[i]);
+				GetDlgItemText(hDlg, ID_FRACPARAM1 + i, s[i], 100);
+				*gManp->Get3DAnimParam(20 + i) = atof(s[i]);
+				}
+
+			    GetDlgItemText(hDlg, ID_FRACPARAM16, s[15], 100);
+			    *gManp->Get3DAnimParam(30) = atof(s[15]);
+
+			    gManp->Using3DandLighting = true;
+			    }
+			else
+			    {
+			    // Entire existing MaxEditableParams, parameter,
+			    // bailout and oscillator variable processing block.
+			    int MaxEditableParams;
+
+			    if (gManp->type == SLOPEFORWARDDIFF || gManp->type == SLOPEDERIVATIVE || gManp->type == PERTURBATION)
+				MaxEditableParams = NUMSLOPEPARAM - 1;			// param[15] is reserved for start colour
+			    else
+				MaxEditableParams = NUMPARAM;
+
+			    for (i = 0; i < NumParams && i < MaxEditableParams; i++)	// pick up any changes to the initial parameter values
+				{
+				GetDlgItemText(hDlg, ID_FRACPARAM1 + i, s[i], 100);
+				gManp->param[i] = atof(s[i]);
+				}
+
+			    // Bailout pseudo-parameter.  s[15] is only a text buffer for
+			    // ID_FRACPARAM16; it is unrelated to gManp->param[15].
+			    GetDlgItemText(hDlg, ID_FRACPARAM16, s[15], 100);
+			    gManp->rqlim = atof(s[15]);
+			    if (gManp->type == OSCILLATORS || gManp->type == FRACTALMAPS || gManp->type == SPROTTMAPS || gManp->type == SURFACES || gManp->type == KNOTS || gManp->type == CURVES)
+				{
+				for (i = 0; i < NumVariables && i < NUMPARAM; i++)	// pick up any changes to the initial variable values
+				    {
+				    GetDlgItemText(hDlg, ID_FRACVAR01 + i, s[i], 100);
+				    gManp->param[i + NUMPARAM] = atof(s[i]);
+				    }
 				}
 			    }
-
 			ParamNumber = GetDlgItemInt(hDlg, IDC_PARAM_NUM, &bTrans, TRUE);
 
-			if (gManp->type == SLOPEFORWARDDIFF || gManp->type == SLOPEDERIVATIVE || gManp->type == PERTURBATION)
+			if (Anim3D)
+			    {
+			    if (ParamNumber < 0 || ParamNumber > 10)
+				ParamNumber = 0;
+			    }
+			else if (gManp->type == SLOPEFORWARDDIFF || gManp->type == SLOPEDERIVATIVE || gManp->type == PERTURBATION)
 			    {
 			    // Parameters 0..14 are real parameters.
 			    // Parameter 15 is the Bailout pseudo-parameter.
@@ -379,7 +472,7 @@ INT_PTR CALLBACK ParamAnimDlg (HWND hDlg, UINT message, WPARAM wParam, LPARAM lP
 			    frames = 20;
 			if (frames > MAXANIM)
 			    frames = MAXANIM;
-			gManp->GenParameterScript(hDlg, ScriptFileName);
+			gManp->GenParameterScript(hDlg, ScriptFileName, Anim3D);
 			EndDialog (hDlg, TRUE);
 			return TRUE;
 

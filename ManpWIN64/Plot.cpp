@@ -521,6 +521,687 @@ int	CPlot::Display3DCircle(CDib *Dib3D, int centrex, int centrey, int radius, BY
     }
 
 /**************************************************************************
+    Display a glossy, illuminated 3D sphere.
+
+    Uses spherical surface normals, diffuse lighting and a
+    specular highlight.
+
+    Light direction: upper-left, towards the viewer.
+
+    The original Display3DCircle() remains unchanged.
+
+    Designed for 24-bit DIBs.
+**************************************************************************/
+
+int CPlot::DisplayGlossy3DCircle(CDib *Dib3D, int centrex, int centrey, int radius, BYTE *colour, const SphereLighting& lighting)
+    {
+    if (Dib3D == NULL || colour == NULL || radius <= 0)
+	return -1;
+
+    if (Dib3D->BitsPerPixel != 24)
+	return -1;
+
+    const int width = Dib3D->DibWidth;
+    const int height = Dib3D->DibHeight;
+
+    if (width <= 0 || height <= 0 || Dib3D->DibPixels.empty())
+	return -1;
+
+    const size_t stride = ComputeWidthBytes((DWORD)width, 24);
+
+    // Clip the circle to the image.
+    const long long left = (long long)centrex - radius;
+    const long long right = (long long)centrex + radius;
+    const long long top = (long long)centrey - radius;
+    const long long bottom = (long long)centrey + radius;
+
+    if (right < 0 || bottom < 0 || left >= width || top >= height)
+	return 0;
+
+    const int x0 = (int)(left < 0 ? 0 : left);
+    const int x1 = (int)(right >= width ? width - 1 : right);
+    const int y0 = (int)(top < 0 ? 0 : top);
+    const int y1 = (int)(bottom >= height ? height - 1 : bottom);
+
+    const double invRadius = 1.0 / (double)radius;
+
+    // Normalised light direction.
+// Normalise the supplied light direction.
+    double lx = lighting.LightX;
+    double ly = lighting.LightY;
+    double lz = lighting.LightZ;
+
+    double lightLength = sqrt(lx * lx + ly * ly + lz * lz);
+
+    if (!std::isfinite(lightLength) || lightLength <= 0.0)
+	return -1;
+
+    lx /= lightLength;
+    ly /= lightLength;
+    lz /= lightLength;
+
+    // Blinn-Phong halfway vector between light and viewer.
+    const double hLength = sqrt(lx * lx + ly * ly + (lz + 1.0) * (lz + 1.0));
+
+    const double hx = lx / hLength;
+    const double hy = ly / hLength;
+    const double hz = (lz + 1.0) / hLength;
+
+    const double ambient = lighting.Ambient;
+    const double diffuseStrength = lighting.Diffuse;
+    const double specularStrength = lighting.Specular;
+    const double shininess = lighting.Shininess;
+
+    for (int py = y0; py <= y1; py++)
+	{
+	const double ny = (py - centrey) * invRadius;
+	const double ny2 = ny * ny;
+
+	const size_t row = stride * (size_t)(height - 1 - py);
+
+	for (int px = x0; px <= x1; px++)
+	    {
+	    const double nx = (px - centrex) * invRadius;
+	    const double r2 = nx * nx + ny2;
+
+	    if (r2 > 1.0)
+		continue;
+
+	    // Surface normal of the visible hemisphere.
+	    const double nz = sqrt(1.0 - r2);
+
+	    // Lambertian diffuse lighting.
+	    double diffuse = nx * lx + ny * ly + nz * lz;
+
+	    if (diffuse < 0.0)
+		diffuse = 0.0;
+
+	    // Blinn-Phong specular reflection.
+	    double specular = nx * hx + ny * hy + nz * hz;
+
+	    if (specular < 0.0)
+		specular = 0.0;
+
+	    specular = specularStrength * pow(specular, shininess);
+	    const double brightness = ambient + diffuseStrength * diffuse;
+
+	    BYTE *pixel = Dib3D->DibPixels.data() + row + (size_t)px * 3;
+
+	    for (int channel = 0; channel < 3; channel++)
+		{
+		double value = (double)colour[channel] * brightness + 255.0 * specular;
+
+		if (value > 255.0)
+		    value = 255.0;
+
+		if (value < 0.0)
+		    value = 0.0;
+
+		pixel[channel] = (BYTE)(value + 0.5);
+		}
+	    }
+	}
+
+    return 0;
+    }
+
+/**************************************************************************
+    Display glossy sphere using default lighting.
+**************************************************************************/
+
+int CPlot::DisplayGlossy3DCircle(CDib *Dib3D, int centrex, int centrey, int radius, BYTE *colour)
+    {
+    return DisplayGlossy3DCircle(Dib3D, centrex, centrey, radius, colour, SphereLighting());
+    }
+
+/**************************************************************************
+    Display a regular hexagon outline.
+
+    The radius is the distance from the centre to each vertex,
+    equivalent to the circumradius of the hexagon.
+
+    Uses ManpWIN's existing DoPlot() function.
+**************************************************************************/
+
+void CPlot::DisplayHexagon(int centrex, int centrey, int radius, DWORD colour)
+    {
+    if (radius <= 0)
+	{
+	if (centrex >= 0 && centrex < xdots && centrey >= 0 && centrey < ydots)
+	    DoPlot(centrex, centrey, colour);
+	return;
+	}
+
+    struct HexPoint
+	{
+	int x;
+	int y;
+	};
+
+    HexPoint vertices[6];
+
+    // Calculate six vertices, with a vertex pointing right.
+    for (int i = 0; i < 6; i++)
+	{
+	double angle = (double)i * PI / 3.0;
+
+	vertices[i].x = centrex + (int)round(radius * cos(angle));
+	vertices[i].y = centrey + (int)round(radius * sin(angle));
+	}
+
+    // Connect consecutive vertices using Bresenham's algorithm.
+    for (int i = 0; i < 6; i++)
+	{
+	int x0 = vertices[i].x;
+	int y0 = vertices[i].y;
+
+	int x1 = vertices[(i + 1) % 6].x;
+	int y1 = vertices[(i + 1) % 6].y;
+
+	int dx = abs(x1 - x0);
+	int dy = abs(y1 - y0);
+
+	int sx = (x0 < x1) ? 1 : -1;
+	int sy = (y0 < y1) ? 1 : -1;
+
+	int err = dx - dy;
+
+	while (true)
+	    {
+	    if (x0 >= 0 && x0 < xdots && y0 >= 0 && y0 < ydots)
+		DoPlot(x0, y0, colour);
+
+	    if (x0 == x1 && y0 == y1)
+		break;
+
+	    int e2 = 2 * err;
+
+	    if (e2 > -dy)
+		{
+		err -= dy;
+		x0 += sx;
+		}
+
+	    if (e2 < dx)
+		{
+		err += dx;
+		y0 += sy;
+		}
+	    }
+	}
+    }
+
+/**************************************************************************
+    Display a filled regular hexagon.
+
+    The radius is the distance from the centre to a vertex.
+    The orientation matches DisplayHexagon(), with vertices
+    pointing left and right.
+
+    Uses the existing ManpWIN palette plotting machinery.
+**************************************************************************/
+
+void CPlot::DisplayFilledHexagon(int centrex, int centrey, int radius, DWORD colour)
+    {
+    if (radius < 0 || xdots <= 0 || ydots <= 0)
+	return;
+
+    if (radius == 0)
+	{
+	if (centrex >= 0 && centrex < xdots && centrey >= 0 && centrey < ydots)
+	    DoPlot(centrex, centrey, colour);
+	return;
+	}
+
+    const double root3 = 1.7320508075688772935;
+    const double halfHeight = root3 * radius * 0.5;
+
+    const double top = (double)centrey - halfHeight;
+    const double bottom = (double)centrey + halfHeight;
+
+    if (bottom < 0.0 || top >= ydots || (double)centrex + radius < 0.0 || (double)centrex - radius >= xdots)
+	return;
+
+    const int y0 = (int)max(0.0, std::ceil(top));
+    const int y1 = (int)min((double)(ydots - 1),
+	std::floor(bottom));
+
+    for (int y = y0; y <= y1; y++)
+	{
+	const double dy = fabs((double)y - centrey);
+	const double halfWidth = radius - dy / root3;
+
+	const double left = (double)centrex - halfWidth;
+	const double right = (double)centrex + halfWidth;
+
+	if (right < 0.0 || left >= xdots)
+	    continue;
+
+	const int x0 = (int)max(0.0, std::ceil(left));
+	const int x1 = (int)min((double)(xdots - 1),
+	    std::floor(right));
+
+	for (int x = x0; x <= x1; x++)
+	    DoPlot(x, y, colour);
+	}
+    }
+
+/**************************************************************************
+    Display a classic 3D shaded hexagon.
+
+    Uses the same left-to-right lighting gradient as the original
+    Display3DCircle(), restricted to a regular hexagonal boundary.
+
+    Requires a 24-bit DIB.
+**************************************************************************/
+
+int CPlot::Display3DHexagon(CDib *Dib3D, int centrex, int centrey, int radius, BYTE *colour)
+    {
+    if (Dib3D == NULL || colour == NULL || radius <= 0)
+	return -1;
+
+    if (Dib3D->BitsPerPixel != 24 ||
+	Dib3D->DibPixels.empty())
+	return -1;
+
+    const int width = Dib3D->DibWidth;
+    const int height = Dib3D->DibHeight;
+
+    if (width <= 0 || height <= 0)
+	return -1;
+
+    const size_t stride = ComputeWidthBytes((DWORD)width, 24);
+
+    if (Dib3D->DibPixels.size() / stride < (size_t)height)
+	return -1;
+
+    const double root3 = 1.7320508075688772935;
+    const double halfHeight = root3 * radius * 0.5;
+
+    const double top = (double)centrey - halfHeight;
+    const double bottom = (double)centrey + halfHeight;
+
+    if (bottom < 0.0 || top >= height ||
+	(double)centrex + radius < 0.0 ||
+	(double)centrex - radius >= width)
+	return 0;
+
+    const int y0 = (int)max(0.0, std::ceil(top));
+    const int y1 = (int)min((double)(height - 1),
+	std::floor(bottom));
+
+    for (int y = y0; y <= y1; y++)
+	{
+	const double dy = fabs((double)y - centrey);
+	const double halfWidth = radius - dy / root3;
+
+	const double left = (double)centrex - halfWidth;
+	const double right = (double)centrex + halfWidth;
+
+	if (right < 0.0 || left >= width)
+	    continue;
+
+	const int x0 = (int)max(0.0, std::ceil(left));
+	const int x1 = (int)min((double)(width - 1),
+	    std::floor(right));
+
+	BYTE *row = Dib3D->DibPixels.data() +
+	    stride * (size_t)(height - 1 - y);
+
+	for (int x = x0; x <= x1; x++)
+	    {
+	    const double brightness =
+		((double)x - centrex + radius) /
+		(2.0 * radius);
+
+	    BYTE *pixel = row + (size_t)x * 3;
+
+	    for (int channel = 0; channel < 3; channel++)
+		{
+		double value = colour[channel] * brightness;
+
+		if (value < 0.0)
+		    value = 0.0;
+		if (value > 255.0)
+		    value = 255.0;
+
+		pixel[channel] = (BYTE)(value + 0.5);
+		}
+	    }
+	}
+
+    return 0;
+    }
+
+/**************************************************************************
+    Display a glossy 3D hexagon using default lighting.
+
+    The configurable overload contains the rendering engine.
+**************************************************************************/
+
+int CPlot::DisplayGlossy3DHexagon(CDib *Dib3D, int centrex, int centrey, int radius, BYTE *colour)
+    {
+    return DisplayGlossy3DHexagon(Dib3D,
+	centrex, centrey, radius, colour, SphereLighting());
+    }
+
+
+/**************************************************************************
+    Display a glossy, illuminated 3D hexagon.
+
+    Uses spherical surface normals, diffuse lighting and a
+    Blinn-Phong specular highlight within a hexagonal boundary.
+
+    Lighting parameters are supplied through SphereLighting.
+
+    Requires a 24-bit DIB.
+**************************************************************************/
+
+int CPlot::DisplayGlossy3DHexagon(CDib *Dib3D, int centrex, int centrey, int radius, BYTE *colour,
+    const SphereLighting& lighting)
+    {
+    if (Dib3D == NULL || colour == NULL || radius <= 0)
+	return -1;
+
+    if (Dib3D->BitsPerPixel != 24 || Dib3D->DibPixels.empty())
+	return -1;
+
+    const int width = Dib3D->DibWidth;
+    const int height = Dib3D->DibHeight;
+
+    if (width <= 0 || height <= 0)
+	return -1;
+
+    const size_t stride = ComputeWidthBytes((DWORD)width, 24);
+
+    if (Dib3D->DibPixels.size() / stride < (size_t)height)
+	return -1;
+
+    // Normalise the supplied light direction.
+    double lx = lighting.LightX;
+    double ly = lighting.LightY;
+    double lz = lighting.LightZ;
+
+    const double lightLength =
+	sqrt(lx * lx + ly * ly + lz * lz);
+
+    if (!std::isfinite(lightLength) || lightLength <= 0.0)
+	return -1;
+
+    lx /= lightLength;
+    ly /= lightLength;
+    lz /= lightLength;
+
+    // Halfway vector between light and viewer.
+    double hx = lx;
+    double hy = ly;
+    double hz = lz + 1.0;
+
+    const double halfLength = sqrt(hx * hx + hy * hy + hz * hz);
+    const bool hasSpecularDirection = std::isfinite(halfLength) && halfLength > 1.0e-12;
+
+    if (hasSpecularDirection)
+	{
+	hx /= halfLength;
+	hy /= halfLength;
+	hz /= halfLength;
+	}
+
+    const double ambient = lighting.Ambient;
+    const double diffuseStrength = lighting.Diffuse;
+    const double specularStrength = lighting.Specular;
+    const double shininess = lighting.Shininess;
+
+    if (!std::isfinite(ambient) || !std::isfinite(diffuseStrength) || !std::isfinite(specularStrength) || !std::isfinite(shininess) || shininess < 0.0)
+	return -1;
+
+    const double root3 = 1.7320508075688772935;
+    const double halfHeight = root3 * radius * 0.5;
+    const double invRadius = 1.0 / (double)radius;
+
+    const double top = (double)centrey - halfHeight;
+    const double bottom = (double)centrey + halfHeight;
+
+    if (bottom < 0.0 || top >= height || (double)centrex + radius < 0.0 || (double)centrex - radius >= width)
+	return 0;
+
+    const int y0 = (int)max(0.0, std::ceil(top));
+    const int y1 = (int)min((double)(height - 1),
+	std::floor(bottom));
+
+    for (int y = y0; y <= y1; y++)
+	{
+	const double dy = (double)y - centrey;
+	const double ny = dy * invRadius;
+	const double halfWidth = radius - fabs(dy) / root3;
+
+	const double left = (double)centrex - halfWidth;
+	const double right = (double)centrex + halfWidth;
+
+	if (right < 0.0 || left >= width)
+	    continue;
+
+	const int x0 = (int)max(0.0, std::ceil(left));
+	const int x1 = (int)min((double)(width - 1),
+	    std::floor(right));
+
+	BYTE *row = Dib3D->DibPixels.data() +
+	    stride * (size_t)(height - 1 - y);
+
+	for (int x = x0; x <= x1; x++)
+	    {
+	    const double nx = ((double)x - centrex) * invRadius;
+	    const double r2 = nx * nx + ny * ny;
+
+	    // The hexagon lies inside the original circle.
+	    // Clamp minor floating-point rounding at the vertices.
+	    const double nz = sqrt(max(0.0, 1.0 - r2));
+
+	    double diffuse = nx * lx + ny * ly + nz * lz;
+
+	    if (diffuse < 0.0)
+		diffuse = 0.0;
+
+	    double specular = 0.0;
+
+	    if (hasSpecularDirection)
+		{
+		double reflection = nx * hx + ny * hy + nz * hz;
+
+		if (reflection > 0.0)
+		    specular = specularStrength * pow(reflection, shininess);
+		}
+
+	    const double brightness = ambient + diffuseStrength * diffuse;
+
+	    BYTE *pixel = row + (size_t)x * 3;
+
+	    for (int channel = 0; channel < 3; channel++)
+		{
+		double value = colour[channel] * brightness + 255.0 * specular;
+
+		if (value > 255.0)
+		    value = 255.0;
+		if (value < 0.0)
+		    value = 0.0;
+
+		pixel[channel] = (BYTE)(value + 0.5);
+		}
+	    }
+	}
+
+    return 0;
+    }
+
+
+/**************************************************************************
+    Display a pair of joined soap-bubble outlines.
+
+    Experimental rendering:
+        - Two overlapping circular outlines
+        - Hidden arcs removed
+        - One shared dividing film
+        - Curvature controlled independently of bubble radii
+
+    Curvature:
+         0.0 = Straight dividing film
+        >0.0 = Curve towards bubble 2
+        <0.0 = Curve towards bubble 1
+
+    Curvature is the signed sagitta as a fraction of the
+    common chord's half-length.
+
+    This is a geometric approximation, not a complete
+    physical soap-film simulation.
+
+    Uses ManpWIN's existing DoPlot() function.
+**************************************************************************/
+
+void CPlot::DisplayBubblePair(int x1, int y1, int r1, int x2, int y2, int r2, DWORD colour1, DWORD colour2, DWORD seamColour, double curvature)
+    {
+    if (r1 <= 0 || r2 <= 0 || xdots <= 0 || ydots <= 0)
+        return;
+
+    const double dx = (double)x2 - x1;
+    const double dy = (double)y2 - y1;
+    const double d = sqrt(dx * dx + dy * dy);
+
+    // The circles must intersect at two distinct points.
+    if (d <= 0.0 || d >= (double)r1 + r2 || d <= fabs((double)r1 - r2))
+        return;
+
+    const double rr1 = (double)r1 * r1;
+    const double rr2 = (double)r2 * r2;
+
+    // Unit vector from bubble 1 towards bubble 2.
+    const double ux = dx / d;
+    const double uy = dy / d;
+
+    // Intersection chord midpoint.
+    const double a = (rr1 - rr2 + d * d) / (2.0 * d);
+
+    const double mx = x1 + a * ux;
+    const double my = y1 + a * uy;
+
+    // Half-length of the common chord.
+    const double h2 = rr1 - a * a;
+    const double h = sqrt((std::max)(0.0, h2));
+
+    // Limit experimental curvature.
+    if (!std::isfinite(curvature))
+        curvature = 0.0;
+
+    if (curvature > 0.8)
+        curvature = 0.8;
+
+    if (curvature < -0.8)
+        curvature = -0.8;
+
+    const double sagitta = curvature * h;
+
+    const bool curved =
+        fabs(sagitta) > 1.0e-9 && h > 0.0;
+
+    double seamX = 0.0;
+    double seamY = 0.0;
+    double seamRadius = 0.0;
+
+    if (curved)
+        {
+        // Signed radius places the centre on the
+        // opposite side of the chord from the bulge.
+        const double signedRadius = (h * h + sagitta * sagitta) / (2.0 * sagitta);
+
+        seamRadius = fabs(signedRadius);
+
+        const double offset = sagitta - signedRadius;
+
+        seamX = mx + ux * offset;
+        seamY = my + uy * offset;
+        }
+
+    // Combined bounding rectangle.
+    const double left = (std::min)((double)x1 - r1, (double)x2 - r2);
+    const double right = (std::max)((double)x1 + r1, (double)x2 + r2);
+    const double top = (std::min)((double)y1 - r1, (double)y2 - r2);
+    const double bottom = (std::max)((double)y1 + r1, (double)y2 + r2);
+
+    if (right < 0.0 || bottom < 0.0 || left >= xdots || top >= ydots)
+        return;
+
+    const int x0 = (int)(std::max)(0.0, ceil(left));
+    const int xEnd = (int)(std::min)((double)(xdots - 1), floor(right));
+    const int y0 = (int)(std::max)(0.0, ceil(top));
+    const int yEnd = (int)(std::min)((double)(ydots - 1), floor(bottom));
+
+    const double edgeWidth = 0.75;
+    const double seamWidth = 0.75;
+
+    for (int y = y0; y <= yEnd; y++)
+        {
+        for (int x = x0; x <= xEnd; x++)
+            {
+            const double ax = (double)x - x1;
+            const double ay = (double)y - y1;
+
+            const double bx = (double)x - x2;
+            const double by = (double)y - y2;
+
+            const double da2 = ax * ax + ay * ay;
+            const double db2 = bx * bx + by * by;
+
+            const bool inside1 = da2 <= rr1;
+            const bool inside2 = db2 <= rr2;
+
+            // Visible outer boundary of bubble 1.
+            if (!inside2 && fabs(sqrt(da2) - r1) <= edgeWidth)
+                {
+                DoPlot(x, y, colour1);
+                continue;
+                }
+
+            // Visible outer boundary of bubble 2.
+            if (!inside1 && fabs(sqrt(db2) - r2) <= edgeWidth)
+                {
+                DoPlot(x, y, colour2);
+                continue;
+                }
+
+            // The shared dividing film lies inside
+            // the intersection of the original circles.
+            if (!inside1 || !inside2)
+                continue;
+
+            if (!curved)
+                {
+                // Straight radical-axis dividing film.
+                const double distance = fabs((da2 - rr1) - (db2 - rr2)) / (2.0 * d);
+
+                if (distance <= seamWidth)
+                    DoPlot(x, y, seamColour);
+                }
+            else
+                {
+                // Curved circular dividing film.
+                const double sx = (double)x - seamX;
+                const double sy = (double)y - seamY;
+
+                const double distance = sqrt(sx * sx + sy * sy);
+
+                // Keep only the short arc on the
+                // bulging side of the seam circle.
+                const double side = sx * ux + sy * uy;
+
+                const bool correctSide = (sagitta > 0.0) ? (side >= 0.0) : (side <= 0.0);
+
+                if (correctSide && fabs(distance - seamRadius) <= seamWidth)
+                    DoPlot(x, y, seamColour);
+                }
+            }
+        }
+    }
+
+/**************************************************************************
 	Point plotting for filter
 ***************************************************************************/
 

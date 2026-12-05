@@ -255,9 +255,13 @@ void	draw(double x, double y, double r, int colour, CPlot Plot)
 	case 2: 
 	    Plot.DisplayCircle(i, j, radius, colour%gManp->threshold);
 	    break;
-	case 3: 
+	case 3:
 	    Plot.GetRGB(colour%gManp->threshold, rgb);
 	    Plot.Display3DCircle((IsPreview) ? &CircleScreen.PreviewDib : &gManp->Dib, i, j, radius, rgb);
+	    break;
+	case 4:
+	    Plot.GetRGB(colour%gManp->threshold, rgb);
+	    Plot.DisplayGlossy3DCircle((IsPreview) ? &CircleScreen.PreviewDib : &gManp->Dib, i, j, radius, rgb);
 	    break;
 	}
     } 
@@ -307,6 +311,9 @@ INT_PTR CALLBACK ApolloniusDlg(HWND hDlg, UINT message, WPARAM wParam, LPARAM lP
 			break;
 		    case 3:
 			tempParam = IDC_3D;
+			break;
+		    case 4:
+			tempParam = IDC_3DGLOSS;
 			break;
 		    }
 		CheckRadioButton(hDlg, IDC_FILLED, IDC_3D, tempParam);
@@ -383,6 +390,7 @@ INT_PTR CALLBACK ApolloniusDlg(HWND hDlg, UINT message, WPARAM wParam, LPARAM lP
 		    case IDC_FILLED:
 		    case IDC_UNFILLED:
 		    case IDC_3D:
+		    case IDC_3DGLOSS:
 		        switch ((int) LOWORD(wParam))
 			    {
 			    case IDC_FILLED:
@@ -393,6 +401,9 @@ INT_PTR CALLBACK ApolloniusDlg(HWND hDlg, UINT message, WPARAM wParam, LPARAM lP
 				break;
 			    case IDC_3D:
 				FilledCircle = 3;
+				break;
+			    case IDC_3DGLOSS:
+				FilledCircle = 4;
 				break;
 			    }
 

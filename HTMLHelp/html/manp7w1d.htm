@@ -320,6 +320,69 @@ parameter and variable layouts. These fractal families do not use the bailout
 animation parameter.
 </p>
 
+<p>
+Parameter animations, including 3D parameter animations, may be restarted
+from a non-zero start frame. The preceding parameter values are calculated
+without rendering the skipped frames.
+</p>
+
+<hr style="border: 0; height: 1px; background: #333; margin: 30px 0;">
+
+<h2>3D Parameter Animation (Ctrl+3)</h2>
+
+<p>
+Menger Sponges and Recursive 3D Constructions support animation of rotation,
+lighting, perspective and recursion depth. Load the desired construction before
+starting the animation.
+</p>
+
+<p>
+Use <b>Shift+3</b> to adjust the initial 3D rotation and lighting settings,
+with an interactive preview. Press <b>Ctrl+3</b> to open the Select 3D
+Animation Parameters dialogue. This uses the same animation workflow as
+ordinary Parameter Animation (P), but displays the 3D controls instead of
+the usual fractal parameters.
+</p>
+
+<table>
+<tr><td><b>Parameter index</b></td><td><b>Animation parameter</b></td></tr>
+<tr><td>0</td><td>X Rotation</td></tr>
+<tr><td>1</td><td>Y Rotation</td></tr>
+<tr><td>2</td><td>Z Rotation</td></tr>
+<tr><td>3</td><td>Main Light Azimuth</td></tr>
+<tr><td>4</td><td>Main Light Elevation</td></tr>
+<tr><td>5</td><td>Ambient Intensity</td></tr>
+<tr><td>6</td><td>Diffuse Intensity</td></tr>
+<tr><td>7</td><td>Fill Light Azimuth</td></tr>
+<tr><td>8</td><td>Fill Light Intensity</td></tr>
+<tr><td>9</td><td>Perspective</td></tr>
+<tr><td>10</td><td>Recursion Depth</td></tr>
+</table>
+
+<p>
+Select one parameter, enter its start and end values and specify the number
+of frames. For example, select parameter 1 (Y Rotation) with start and end
+values of 0 and 360 degrees to produce a complete revolution about the Y axis.
+Alternatively, vary the Main Light Azimuth to illuminate a stationary
+construction from changing directions.
+</p>
+
+<p>
+The Return option allows the selected value to return towards its starting
+value during the animation. Recursion depth changes in discrete stages;
+higher depths may require substantially more rendering time.
+</p>
+
+<p>
+The generated script stores 3D animation parameter identifiers 20 through 30,
+corresponding to dialogue indices 0 through 10. These identifiers are separate
+from ordinary fractal parameter indices.
+</p>
+
+<p>
+See also: <a href="manpmeng.htm">Menger Sponges and Recursive 3D Constructions</a>.
+</p>
+
 <hr style="border: 0; height: 1px; background: #333; margin: 30px 0;">
 
 <h2>3D and Oscillator Animation (Ctrl+O)</h2>
@@ -435,7 +498,7 @@ https://github.com/PaulTheLionHeart/manp-movie-maker
 <hr style="border: 0; height: 1px; background: #333; margin: 30px 0;">
 
 <footer>
-ManpWIN Help &copy; September 2026
+ManpWIN Help &copy; December 2026
 </footer>
 
 </body>

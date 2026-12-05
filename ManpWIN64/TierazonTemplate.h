@@ -387,7 +387,7 @@ WWW Fractal Galleries   http://sprott.physics.wisc.edu/carlson.htm
 
 	case 55:					// More Newton Msets, 4th order Newton's apple
 	    {
-	    *degree = (int)param[02];
+	    *degree = (int)param[0];
 	    if (*degree < 2)
 		*degree = 2;
 

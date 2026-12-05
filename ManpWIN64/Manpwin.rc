@@ -48,6 +48,7 @@ MANPWIN MENU
         MENUITEM "&Display Fractal Status Information\tTab", IDM_FRACTLOC
         MENUITEM "&Enter Fractal Co-ordinates\tCtrl+F", IDM_FRACTALCOORDS
         MENUITEM "&Tierazon Filter FD-Options\tF", IDM_FDOPTIONS
+        MENUITEM "Enter Lighting Control\tShift+3", IDM_LIGHTING_CONTROL
     }
     POPUP "Setup"
     {
@@ -82,8 +83,9 @@ MANPWIN MENU
         MENUITEM "Setup &Inverse Julia Animation\tShift+J", IDM_INVJULIA_ANIM
         MENUITEM "Setup Fourier Animation\tShift+F", IDM_FOURIERANIM
         MENUITEM "Setup Transformation Animation\tShift+I", IDM_TRANSFORMATION_ANIM
-        MENUITEM "Setup Parameter Animation\tP", IDM_PARAM_ANIM
-        MENUITEM "Setup 3D Oscillator, Fractal Map, Surface or Knot Animation\tCtrl+O", IDM_OSCILLATOR_ANIMATION
+	MENUITEM "Setup Parameter Animation\tP", IDM_PARAM_ANIM
+	MENUITEM "Setup 3D Parameter Animation\tCtrl+3", IDM_3D_PARAM_ANIM
+	MENUITEM "Setup 3D Oscillator, Fractal Map, Surface or Knot Animation\tCtrl+O", IDM_OSCILLATOR_ANIMATION
         MENUITEM "Morph Oscillators Between Sets of Axes\tShift+M", IDM_MORPHOSC
         MENUITEM SEPARATOR
         MENUITEM "&Stop Animation\tShift+S", IDM_STOPANIM
@@ -121,12 +123,12 @@ STYLE DS_MODALFRAME | DS_SETFONT | WS_POPUP
 FONT 8, "MS Sans Serif"
 {
     EDITTEXT        IDC_PROGRAMNAME, 41, 13, 79, 12, WS_DISABLED | NOT WS_BORDER | ES_CENTER | ES_AUTOHSCROLL
-    CTEXT           "4.06a", IDC_STATIC, 36, 28, 88, 9, SS_CENTER
+    CTEXT           "4.07", IDC_STATIC, 36, 28, 88, 9, SS_CENTER
     ICON            "MANPWIN", IDC_STATIC, 8, 8, 21, 20, SS_ICON
     CTEXT           "Copyright © Paul de Leeuw Computers\nhttps://www.deleeuw.com.au", IDC_STATIC, 8, 53, 144, 15, SS_CENTER
     PUSHBUTTON      "OK", IDOK, 36, 89, 88, 14, WS_GROUP | NOT WS_TABSTOP
     CTEXT           "ABN 72 360 922 562", IDC_STATIC, 37, 75, 86, 8, SS_CENTER
-    CTEXT           "04/11/2026", IDC_STATIC, 55, 41, 40, 8, SS_CENTER
+    CTEXT           "05/12/2026", IDC_STATIC, 55, 41, 40, 8, SS_CENTER
 }
 
 
@@ -231,10 +233,11 @@ FONT 8, "Ms Shell Dlg"
     SCROLLBAR       IDC_SCROLLBAR1, 15, 6, 16, 209, SBS_VERT
     SCROLLBAR       IDC_SCROLLBAR2, 46, 6, 16, 209, SBS_VERT
     GROUPBOX        "Preview", IDC_STATIC, 78, 4, 177, 169, BS_CENTER
-    AUTORADIOBUTTON "Filled Circles", IDC_FILLED, 39, 254, 55, 8
-    AUTORADIOBUTTON "Unfilled Circles", IDC_UNFILLED, 110, 255, 62, 8
+    AUTORADIOBUTTON "Filled Circles", IDC_FILLED, 13, 254, 55, 8
+    AUTORADIOBUTTON "Unfilled Circles", IDC_UNFILLED, 73, 255, 62, 8
     LTEXT           "Use the scrollbars to rotate and change the size of the \nmain circles.\n\nNote that not all combinations of the scrollbar positions \nproduce a valid image.", IDC_STATIC, 77, 193, 174, 40, SS_LEFT
-    AUTORADIOBUTTON "3D Circles", IDC_3D, 186, 255, 48, 8
+    AUTORADIOBUTTON "3D Circles", IDC_3D, 140, 255, 48, 8
+    AUTORADIOBUTTON "3D Gloss Circles", IDC_3DGLOSS, 193, 255, 67, 8
 }
 
 
@@ -284,9 +287,9 @@ FONT 8, "Ms Shell Dlg"
     DEFPUSHBUTTON   "OK", IDOK, 47, 167, 50, 14
     PUSHBUTTON      "Cancel", IDCANCEL, 186, 167, 50, 14
     AUTOCHECKBOX    "Use default palette?", IDC_DEFAULTPALETTE, 171, 130, 79, 8
-    AUTORADIOBUTTON "Filled Circles", IDC_FILLED, 44, 151, 55, 8
-    AUTORADIOBUTTON "Unfilled Circles", IDC_UNFILLED, 115, 151, 62, 8
-    AUTORADIOBUTTON "3D Circles", IDC_3D, 191, 151, 48, 8
+    AUTORADIOBUTTON "Filled Circles", IDC_FILLED, 29, 151, 55, 8
+    AUTORADIOBUTTON "Unfilled Circles", IDC_UNFILLED, 88, 151, 62, 8
+    AUTORADIOBUTTON "3D Circles", IDC_3D, 154, 151, 48, 8
     GROUPBOX        "Cantor Circles", IDC_STATIC, 19, 6, 244, 43
     GROUPBOX        "Ford Froth Circles", IDC_STATIC, 19, 54, 244, 28
     GROUPBOX        "", IDC_STATIC, 19, 119, 244, 73
@@ -294,6 +297,7 @@ FONT 8, "Ms Shell Dlg"
     AUTORADIOBUTTON "Type L (Includes large circles)", IDC_L, 96, 67, 110, 8
     AUTORADIOBUTTON "Type M", IDC_M, 30, 99, 40, 8
     GROUPBOX        "IFS Circles", IDC_STATIC, 19, 86, 244, 28
+    AUTORADIOBUTTON "3D Gloss ", IDC_3DGLOSS, 206, 151, 47, 8
 }
 
 
@@ -917,32 +921,31 @@ FONT 8, "MS Sans Serif", 0, 0, 1
     AUTORADIOBUTTON "Mandelbrot abs() Derivatives including Buffalo, Celtic etc", IDC_MANDELDERIVATIVES, 15, 37, 107, 17, BS_MULTILINE
     AUTORADIOBUTTON "Newton", IDC_NEWTON, 15, 58, 43, 8
     AUTORADIOBUTTON "Power", IDC_POWER, 15, 68, 34, 8
-    AUTORADIOBUTTON "Polynomial", IDC_POLYNOMIAL, 15, 80, 49, 8
+    AUTORADIOBUTTON "Polynomial", IDC_POLYNOMIAL, 15, 79, 49, 8
     AUTORADIOBUTTON "Circle Squared", IDC_CIRCLE, 15, 90, 59, 8
-    AUTORADIOBUTTON "Sine Function", IDC_SIN, 15, 100, 60, 8
-    AUTORADIOBUTTON "Exponential Function", IDC_EXP, 15, 111, 80, 8
-    AUTORADIOBUTTON "Fibonacci Spirals", IDC_FIB, 15, 122, 66, 10
-    AUTORADIOBUTTON "Mountain Landscape", IDC_MOUNTAIN, 15, 133, 83, 8
-    AUTORADIOBUTTON "Fourier Analysis", IDC_FOURIER, 15, 143, 66, 8
-    AUTORADIOBUTTON "Fast Fourier Transform", IDC_FFT, 15, 154, 86, 8
-    AUTORADIOBUTTON "Hailstone Sequence", IDC_HAILSTONE, 15, 164, 80, 8
-    AUTORADIOBUTTON "Hénon Mapping", IDC_HENON, 15, 174, 66, 8
-    AUTORADIOBUTTON "Numeric Gargoyles", IDC_GARGOYLE, 15, 186, 75, 8
-    AUTORADIOBUTTON "Burning Ship", IDC_BURNINGSHIP, 15, 197, 56, 8
-    AUTORADIOBUTTON "Burning Ship: N > 2", IDC_BURNINGSHIPPOWER, 15, 209, 78, 8
-    AUTORADIOBUTTON "BuddhaBrot", IDC_BUDDHABROT, 15, 220, 53, 8
-    AUTORADIOBUTTON "Thorn Fractal", IDC_THORN, 15, 232, 58, 8
-    AUTORADIOBUTTON "RedShiftRider", IDC_REDSHIFTRIDER, 15, 243, 60, 8
-    AUTORADIOBUTTON "Popcorn", IDC_POPCORN, 15, 254, 43, 8
-    AUTORADIOBUTTON "Tetration", IDC_TETRATION, 15, 265, 44, 8
-    AUTORADIOBUTTON "Kleinian ", IDC_KLEINIAN, 15, 276, 43, 8
-    AUTORADIOBUTTON "Rings", IDC_RINGS, 15, 287, 34, 8
-    AUTORADIOBUTTON "Slope Using Derivatives", IDC_SLOPEDERIVATIVE, 15, 297, 91, 8
-    AUTORADIOBUTTON "Slope Using Fwd Differencing", IDC_SLOPEFWDDIFF, 15, 308, 109, 8
-    AUTORADIOBUTTON "Cubic", IDC_CUBIC, 15, 333, 34, 8
-    AUTORADIOBUTTON "Special Newton", IDC_NEWTSPECIAL, 15, 345, 76, 8
-    AUTORADIOBUTTON "Matein Fractal", IDC_MATEIN, 15, 356, 82, 8
-    AUTORADIOBUTTON "Rational Maps", IDC_RATMAP, 15, 367, 66, 8
+    AUTORADIOBUTTON "Sine Function", IDC_SIN, 15, 101, 60, 8
+    AUTORADIOBUTTON "Exponential Function", IDC_EXP, 15, 112, 80, 8
+    AUTORADIOBUTTON "Fibonacci Spirals", IDC_FIB, 15, 123, 66, 10
+    AUTORADIOBUTTON "Mountain Landscape", IDC_MOUNTAIN, 15, 135, 83, 8
+    AUTORADIOBUTTON "Fourier Analysis", IDC_FOURIER, 15, 146, 66, 8
+    AUTORADIOBUTTON "Fast Fourier Transform", IDC_FFT, 15, 156, 86, 8
+    AUTORADIOBUTTON "Hailstone Sequence", IDC_HAILSTONE, 15, 167, 80, 8
+    AUTORADIOBUTTON "Hénon Mapping", IDC_HENON, 15, 177, 66, 8
+    AUTORADIOBUTTON "Numeric Gargoyles", IDC_GARGOYLE, 15, 189, 75, 8
+    AUTORADIOBUTTON "Burning Ship", IDC_BURNINGSHIP, 15, 201, 56, 8
+    AUTORADIOBUTTON "Burning Ship: N > 2", IDC_BURNINGSHIPPOWER, 15, 214, 78, 8
+    AUTORADIOBUTTON "BuddhaBrot", IDC_BUDDHABROT, 15, 227, 53, 8
+    AUTORADIOBUTTON "Thorn Fractal", IDC_THORN, 15, 240, 58, 8
+    AUTORADIOBUTTON "RedShiftRider", IDC_REDSHIFTRIDER, 15, 252, 60, 8
+    AUTORADIOBUTTON "Popcorn", IDC_POPCORN, 15, 265, 43, 8
+    AUTORADIOBUTTON "Tetration", IDC_TETRATION, 15, 278, 44, 8
+    AUTORADIOBUTTON "Kleinian ", IDC_KLEINIAN, 15, 291, 43, 8
+    AUTORADIOBUTTON "Rings", IDC_RINGS, 15, 303, 34, 8
+    AUTORADIOBUTTON "Quasi Fuchsian fractals", IDC_QUASIFUCHSIAN, 16, 316, 96, 8
+    AUTORADIOBUTTON "Doyle Spirals", IDC_DOYLESPIRALS, 16, 328, 57, 8
+    AUTORADIOBUTTON "Menger Sponge", IDC_MENGER, 16, 340, 67, 8
+    AUTORADIOBUTTON "Slope Using Derivatives", IDC_SLOPEDERIVATIVE, 16, 353, 91, 8
+    AUTORADIOBUTTON "Slope Using Fwd Differencing", IDC_SLOPEFWDDIFF, 16, 366, 109, 8
     AUTORADIOBUTTON "Ant", IDC_ANT, 151, 15, 27, 8
     AUTORADIOBUTTON "Barnsley1", IDC_BARNSLEYM1, 151, 25, 56, 8
     AUTORADIOBUTTON "Barnsley2", IDC_BARNSLEYM2, 151, 35, 59, 8
@@ -1042,39 +1045,42 @@ FONT 8, "MS Sans Serif", 0, 0, 1
     AUTORADIOBUTTON "Full List of Tierazon Fractals", IDC_TIERAZON, 362, 365, 103, 8
     AUTORADIOBUTTON "Fractint PAR File", IDC_FRACTPAR, 489, 12, 74, 8
     AUTORADIOBUTTON "Test Fractal", IDC_TEST, 489, 26, 58, 8
-    AUTORADIOBUTTON "Direct Formula Parser", IDC_DIRECTFORMULA, 490, 63, 83, 8
-    AUTORADIOBUTTON "Formula Parser (*.FRM)", IDC_FORMULA, 490, 75, 89, 8
-    AUTORADIOBUTTON "Attractors from Oscillators", IDC_OSCILLATORS, 490, 109, 95, 8
-    AUTORADIOBUTTON "Maps from Oscillators", IDC_FRACTALMAPS, 490, 121, 83, 8
-    AUTORADIOBUTTON "Sprott Strange Attractor Maps", IDC_SPROTTMAPS, 490, 133, 109, 8
-    AUTORADIOBUTTON "Surfaces", IDC_SURFACES, 490, 145, 44, 8
-    AUTORADIOBUTTON "Knots", IDC_KNOTS, 490, 156, 34, 8
-    AUTORADIOBUTTON "Curves", IDC_CURVES, 490, 168, 38, 8
-    AUTORADIOBUTTON "Malthus Population Growth", IDC_MALTHUS, 490, 180, 101, 8
-    AUTORADIOBUTTON "Escher (Sierpinski)", IDC_TRIANGLES, 490, 192, 74, 8
-    AUTORADIOBUTTON "Sierpinski Flowers", IDC_SIERPINSKIFLOWERS, 490, 204, 72, 8
-    AUTORADIOBUTTON "Stars and Polygons", IDC_GEOMETRICSHAPES, 490, 216, 77, 8
-    AUTORADIOBUTTON "Circles", IDC_CIRCLES, 490, 228, 37, 8
-    AUTORADIOBUTTON "Crossroads", IDC_CROSSROADS, 490, 241, 51, 8
-    AUTORADIOBUTTON "Numeric Triangles", IDC_PASCAL, 490, 254, 73, 8
-    AUTORADIOBUTTON "Apollonian Circles", IDC_APOLLONIUS, 490, 267, 74, 8
-    AUTORADIOBUTTON "Apollonian Gasket IFS", IDC_APOLLONIUSIFS, 490, 280, 84, 8
-    AUTORADIOBUTTON "Zig Zag Spirals", IDC_ZIGZAG, 490, 294, 63, 8
-    AUTORADIOBUTTON "Curlicues", IDC_CURLICUES, 490, 307, 45, 8
-    AUTORADIOBUTTON "Mec-Spider's Web", IDC_CHUA, 490, 320, 74, 8
-    AUTORADIOBUTTON "Ant Tower", IDC_TOWER, 490, 332, 83, 8
-    GROUPBOX        "Specific ManpWin Fractals", IDC_RED10, 6, 2, 119, 318, BS_CENTER
+    AUTORADIOBUTTON "Direct Formula Parser", IDC_DIRECTFORMULA, 490, 57, 83, 8
+    AUTORADIOBUTTON "Formula Parser (*.FRM)", IDC_FORMULA, 490, 69, 89, 8
+    AUTORADIOBUTTON "Cubic", IDC_CUBIC, 490, 96, 34, 8
+    AUTORADIOBUTTON "Special Newton", IDC_NEWTSPECIAL, 490, 108, 76, 8
+    AUTORADIOBUTTON "Matein Fractal", IDC_MATEIN, 490, 119, 82, 8
+    AUTORADIOBUTTON "Rational Maps", IDC_RATMAP, 490, 130, 66, 8
+    AUTORADIOBUTTON "Attractors from Oscillators", IDC_OSCILLATORS, 490, 159, 95, 8
+    AUTORADIOBUTTON "Maps from Oscillators", IDC_FRACTALMAPS, 490, 169, 83, 8
+    AUTORADIOBUTTON "Sprott Strange Attractor Maps", IDC_SPROTTMAPS, 490, 179, 109, 8
+    AUTORADIOBUTTON "Surfaces", IDC_SURFACES, 490, 190, 44, 8
+    AUTORADIOBUTTON "Knots", IDC_KNOTS, 490, 200, 34, 8
+    AUTORADIOBUTTON "Curves", IDC_CURVES, 490, 210, 38, 8
+    AUTORADIOBUTTON "Malthus Population Growth", IDC_MALTHUS, 490, 221, 101, 8
+    AUTORADIOBUTTON "Escher (Sierpinski)", IDC_TRIANGLES, 490, 231, 74, 8
+    AUTORADIOBUTTON "Sierpinski Flowers", IDC_SIERPINSKIFLOWERS, 490, 241, 72, 8
+    AUTORADIOBUTTON "Stars and Polygons", IDC_GEOMETRICSHAPES, 490, 252, 77, 8
+    AUTORADIOBUTTON "Circles", IDC_CIRCLES, 490, 262, 37, 8
+    AUTORADIOBUTTON "Crossroads", IDC_CROSSROADS, 490, 272, 51, 8
+    AUTORADIOBUTTON "Numeric Triangles", IDC_PASCAL, 490, 283, 73, 8
+    AUTORADIOBUTTON "Apollonian Circles", IDC_APOLLONIUS, 490, 293, 74, 8
+    AUTORADIOBUTTON "Zig Zag Spirals", IDC_ZIGZAG, 490, 303, 63, 8
+    AUTORADIOBUTTON "Curlicues", IDC_CURLICUES, 490, 314, 45, 8
+    AUTORADIOBUTTON "Mec-Spider's Web", IDC_CHUA, 490, 324, 74, 8
+    AUTORADIOBUTTON "Ant Tower", IDC_TOWER, 490, 335, 83, 8
+    GROUPBOX        "Specific ManpWin Fractals", IDC_RED10, 6, 2, 119, 379, BS_CENTER
     GROUPBOX        "Fractint Fractals", IDC_RED11, 133, 1, 105, 380, BS_CENTER
     GROUPBOX        "Fractint Fractals", IDC_RED12, 247, 2, 105, 241, BS_CENTER
-    GROUPBOX        " Fractal Formulae", IDC_RED13, 479, 49, 130, 40, BS_CENTER
+    GROUPBOX        " Fractal Formulae", IDC_RED13, 478, 43, 130, 40, BS_CENTER
     CTEXT           "Julia functions (if they exist) obtained by pressing space bar", IDC_STATIC, 478, 354, 129, 24, SS_CENTER | SS_SUNKEN, WS_EX_CLIENTEDGE
     GROUPBOX        "Specific Tierazon Fractals", IDC_RED1, 247, 247, 221, 134, BS_CENTER
     GROUPBOX        "", IDC_STATIC, 6, 383, 601, 32
-    GROUPBOX        "Art Matrix Fractals", IDC_RED2, 6, 321, 119, 61, BS_CENTER
-    GROUPBOX        "Function Fractals", IDC_RED21, 361, 2, 106, 140, BS_CENTER
+    GROUPBOX        "Art Matrix Fractals", IDC_RED2, 477, 84, 131, 61, BS_CENTER
+    GROUPBOX        "Function Fractals", IDC_RED21, 361, 2, 106, 144, BS_CENTER
     GROUPBOX        "Bifurcation", IDC_RED4, 361, 150, 106, 93, BS_CENTER
-    GROUPBOX        "Special", IDC_RED5, 479, 1, 130, 41, BS_CENTER
-    GROUPBOX        "Marcus Contribution", IDC_RED6, 479, 95, 130, 252, BS_CENTER
+    GROUPBOX        "Special", IDC_RED5, 478, 1, 130, 41, BS_CENTER
+    GROUPBOX        "Marcus Contribution", IDC_RED6, 477, 147, 131, 207, BS_CENTER
 }
 
 
@@ -1274,6 +1280,58 @@ FONT 10, "Times New Roman", 0, 0, 1
     LTEXT           "Set the size of the real time Julia Set thumbnail as a proportion of the screen", IDC_STATIC, 13, 6, 121, 18, SS_LEFT
     LTEXT           "Note that the larger the thumbnail, the slower the update.", IDC_STATIC, 13, 27, 121, 18, SS_LEFT
     AUTOCHECKBOX    "Show orbits", IDC_ORBITS, 74, 95, 53, 8
+}
+
+
+
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_AUS
+LIGHTINGCONTROLDLG DIALOG 0, 0, 451, 254
+STYLE DS_3DLOOK | DS_CENTER | DS_MODALFRAME | DS_SHELLFONT | WS_CAPTION | WS_VISIBLE | WS_POPUP | WS_SYSMENU
+CAPTION "3D Rotation and Lighting Control"
+FONT 8, "Ms Shell Dlg"
+{
+    EDITTEXT        IDC_LIGHT_AZIMUTH, 255, 100, 43, 12
+    EDITTEXT        IDC_LIGHT_ELEVATION, 255, 114, 43, 12
+    EDITTEXT        IDC_LIGHT_AMBIENT, 255, 129, 43, 12
+    EDITTEXT        IDC_LIGHT_DIFFUSE, 255, 144, 43, 12
+    LTEXT           "Azimuth (degrees)", IDC_STATIC, 170, 101, 57, 8, SS_LEFT
+    LTEXT           "Elevation (degrees)", IDC_STATIC, 170, 116, 62, 8, SS_LEFT
+    LTEXT           "Ambient intensity (%)", IDC_STATIC, 170, 131, 65, 8, SS_LEFT
+    LTEXT           "Diffuse intensity (%)", IDC_STATIC, 170, 147, 62, 8, SS_LEFT
+    GROUPBOX        "Main Light", IDC_STATIC, 152, 83, 287, 83
+    EDITTEXT        IDC_FILL_AZIMUTH, 255, 184, 43, 12
+    EDITTEXT        IDC_FILL_INTENSITY, 255, 199, 43, 12
+    LTEXT           "Azimuth (degrees)", IDC_STATIC, 170, 185, 57, 8, SS_LEFT
+    LTEXT           "Intensity (%)", IDC_STATIC, 170, 200, 38, 8, SS_LEFT
+    GROUPBOX        "Fill Light", IDC_STATIC, 152, 169, 287, 50
+    PUSHBUTTON      "Restore Defaults", IDC_LIGHT_DEFAULTS, 33, 55, 88, 14
+    EDITTEXT        IDC_DEPTH, 35, 23, 28, 14, ES_AUTOHSCROLL
+    LTEXT           "Change Depth", IDC_STATIC, 75, 26, 47, 8, SS_LEFT
+    GROUPBOX        "", IDC_STATIC, 12, 11, 126, 72
+    GROUPBOX        "", IDC_STATIC, 12, 86, 126, 112
+    GROUPBOX        "", IDC_STATIC, 12, 203, 126, 44
+    PUSHBUTTON      "Cancel", IDCANCEL, 80, 222, 27, 14, WS_GROUP | NOT WS_TABSTOP
+    PUSHBUTTON      "&OK", IDOK, 21, 222, 46, 14, WS_GROUP | NOT WS_TABSTOP
+    EDITTEXT        IDC_X_ROTATION, 255, 31, 43, 12
+    EDITTEXT        IDC_Y_ROTATION, 255, 45, 43, 12
+    LTEXT           "X (degrees)", IDC_STATIC, 170, 32, 37, 8, SS_LEFT
+    LTEXT           "Y (degrees)", IDC_STATIC, 170, 46, 37, 8, SS_LEFT
+    GROUPBOX        "Rotation", IDC_STATIC, 152, 14, 287, 66
+    LTEXT           "Z (degrees)", IDC_STATIC, 170, 60, 37, 8, SS_LEFT
+    EDITTEXT        IDC_Z_ROTATION, 255, 59, 43, 12
+    SCROLLBAR       IDC_SCROLLBAR_X, 309, 33, 113, 11
+    SCROLLBAR       IDC_SCROLLBAR_Y, 309, 47, 113, 11
+    SCROLLBAR       IDC_SCROLLBAR_Z, 309, 61, 113, 11
+    SCROLLBAR       IDC_SCROLLBAR_FILL_AZIMUTH, 306, 184, 113, 11
+    SCROLLBAR       IDC_SCROLLBAR_FILL_INTENSITY, 306, 199, 113, 11
+    SCROLLBAR       IDC_SCROLLBAR_LIGHT_AZIMUTH, 306, 102, 113, 11
+    SCROLLBAR       IDC_SCROLLBAR_LIGHT_ELEVATION, 306, 116, 113, 11
+    SCROLLBAR       IDC_SCROLLBAR_LIGHT_AMBIENT, 306, 131, 113, 11
+    SCROLLBAR       IDC_SCROLLBAR_LIGHT_DIFFUSE, 306, 146, 113, 11
+    GROUPBOX        "Perspective", IDC_STATIC, 152, 222, 287, 25
+    LTEXT           "0 means orthographic", IDC_STATIC, 170, 232, 69, 8, SS_LEFT
+    EDITTEXT        IDC_PERSPECTIVE, 255, 231, 43, 12
+    SCROLLBAR       IDC_SCROLLBAR_PERSPECTIVE, 306, 231, 113, 11
 }
 
 
@@ -1739,7 +1797,7 @@ FONT 8, "Ms Shell Dlg"
     LTEXT           "8", IDC_STATIC, 31, 181, 8, 8, SS_LEFT
     LTEXT           "9", IDC_STATIC, 31, 195, 8, 8, SS_LEFT
     LTEXT           "10", IDC_STATIC, 31, 210, 9, 8, SS_LEFT
-    LTEXT           "Bailout Value", IDC_STATIC, 48, 209, 42, 8, SS_LEFT
+    LTEXT           "Bailout Value", IDC_ANIM_BAILOUT_LABEL, 48, 209, 42, 8, SS_LEFT
     AUTOCHECKBOX    "Return?", IDC_RETURN, 190, 363, 42, 8, BS_MULTILINE
 }
 
